@@ -1,0 +1,307 @@
+.kp-login {
+  display: grid;
+  grid-template-columns: minmax(480px, 640px) 1fr;
+  min-height: 100vh;
+  background-color: var(--kp-bg-canvas);
+}
+
+/* Left Brand Panel */
+.kp-login__brand {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--kp-bg-brand);
+  color: var(--kp-text-on-brand);
+  padding: 56px 44px 36px 64px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kp-login__circle {
+  position: absolute;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+}
+
+.kp-login__circle--top {
+  width: 360px;
+  height: 360px;
+  top: -120px;
+  right: -120px;
+}
+
+.kp-login__circle--bottom {
+  width: 300px;
+  height: 300px;
+  bottom: -110px;
+  left: -90px;
+}
+
+.kp-login__brand-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.kp-login__hero {
+  margin-top: 112px;
+}
+
+.kp-login__overline {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.kp-login__display {
+  margin-top: 12px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: -0.5px;
+}
+
+.kp-login__lead {
+  margin-top: 16px;
+  max-width: 470px;
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0.92;
+}
+
+.kp-login__preview-wrap {
+  margin-top: 40px;
+}
+
+.kp-reco-card {
+  background-color: var(--kp-bg-surface);
+  color: var(--kp-text-primary);
+  border: 1px solid var(--kp-border-default);
+  border-radius: var(--kp-radius-lg);
+  box-shadow: var(--kp-shadow-card);
+  padding: 18px 22px;
+  max-width: 552px;
+}
+
+.kp-reco-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kp-reco-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.kp-reco-card__meta {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--kp-text-secondary);
+}
+
+.kp-reco-card__divider {
+  height: 1px;
+  background-color: var(--kp-border-default);
+  margin: 14px 0;
+}
+
+.kp-reco-card__body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kp-reco-card__discount {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  color: var(--kp-text-brand);
+}
+
+.kp-reco-card__timing {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--kp-text-secondary);
+}
+
+.kp-reco-card__prices {
+  text-align: right;
+}
+
+.kp-reco-card__price-old {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--kp-text-tertiary);
+  text-decoration: line-through;
+}
+
+.kp-reco-card__price-new {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.kp-reco-card__reason {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--kp-radius-md);
+  background-color: var(--kp-bg-subtle);
+  color: var(--kp-text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kp-reco-card__reason svg {
+  color: var(--kp-icon-brand);
+  flex-shrink: 0;
+}
+
+.kp-reco-card__actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.kp-login__preview-caption {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  opacity: 0.9;
+}
+
+.kp-login__copyright {
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  opacity: 0.85;
+}
+
+/* Right Form Pane */
+.kp-login__form-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px 36px;
+  position: relative;
+}
+
+.kp-login__form-box {
+  width: 100%;
+  max-width: 360px;
+}
+
+.kp-login__heading {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.3px;
+  color: var(--kp-text-primary);
+}
+
+.kp-login__subheading {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--kp-text-secondary);
+}
+
+.kp-login__form {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kp-login__forgot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+
+.kp-link-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--kp-text-brand);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.kp-link-btn:hover {
+  text-decoration: underline;
+}
+
+.kp-login__notice {
+  padding: 10px 12px;
+  border-radius: var(--kp-radius-md);
+  background-color: var(--kp-bg-brand-subtle);
+  color: var(--kp-text-brand);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.kp-login__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--kp-text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.kp-login__divider span:first-child,
+.kp-login__divider span:last-child {
+  flex: 1;
+  height: 1px;
+  background-color: var(--kp-border-default);
+}
+
+.kp-login__demo-note {
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--kp-text-tertiary);
+}
+
+.kp-login__signup {
+  margin-top: 48px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--kp-text-secondary);
+  text-align: center;
+}
+
+@media (max-width: 1024px) {
+  .kp-login {
+    grid-template-columns: 1fr;
+  }
+
+  .kp-login__brand {
+    display: none;
+  }
+}
