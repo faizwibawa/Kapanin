@@ -174,8 +174,8 @@ export function MasukPage() {
           </Button>
 
           <p className="kp-login__demo-note">
-            Mode demo memakai data sintetis Toko Pak Jack: 6.843 produk dan
-            209.929 transaksi, tanpa perlu akun.
+            Mode demo memakai data simulasi sintetis Toko Pak Jack: 80
+            produk, snapshot 30 Sep 2026, tanpa perlu akun.
           </p>
         </div>
 
