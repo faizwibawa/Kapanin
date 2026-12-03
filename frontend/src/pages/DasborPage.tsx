@@ -5,88 +5,83 @@ import {
   ChevronRight,
   Clock,
   Filter,
-  Info,
   Sparkles,
-  Tag,
   Wallet,
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { Button } from '../components/Button';
 import { StatusBadge } from '../components/StatusBadge';
 import {
-  expiryLabel,
-  fetchModelProducts,
+  deriveProductStatus,
+  deriveTiedCapital,
   fetchOverview,
-  modelStatus,
-  sortByPriority,
-  stockValue,
-  type ModelOverview,
-  type ModelProduct,
-  type ModelStatus,
-} from '../lib/modelApi';
+  fetchProducts,
+} from '../lib/api';
 import {
   formatInteger,
   formatIsoDateId,
   formatRupiahCompact,
-  formatRupiahExact,
 } from '../lib/format';
+import type {
+  ApiOverviewResponse,
+  ApiProductItem,
+  RecommendationStatus,
+} from '../types/kapanin';
 import './DasborPage.css';
 
-type FilterTab = 'Semua' | ModelStatus;
+type FilterTab = 'Semua' | RecommendationStatus;
 const PAGE_SIZE = 7;
 
 export function DasborPage() {
   const navigate = useNavigate();
-  const [overview, setOverview] = useState<ModelOverview | null>(null);
-  const [items, setItems] = useState<ModelProduct[]>([]);
+  const [overview, setOverview] = useState<ApiOverviewResponse | null>(null);
+  const [items, setItems] = useState<ApiProductItem[]>([]);
+  const [source, setSource] = useState<'api' | 'fallback'>('api');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<FilterTab>('Semua');
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     let cancelled = false;
-
-    Promise.all([fetchOverview(), fetchModelProducts()])
-      .then(([ovw, products]) => {
-        if (cancelled) return;
-        setOverview(ovw);
-        setItems(products);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : 'Gagal memuat data model.');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
+    Promise.all([fetchOverview(), fetchProducts()]).then(([ovRes, prodRes]) => {
+      if (cancelled) return;
+      setOverview(ovRes.data);
+      setItems(prodRes.data.items);
+      setSource(ovRes.source === 'api' && prodRes.source === 'api' ? 'api' : 'fallback');
+      setLoading(false);
+    });
     return () => {
       cancelled = true;
     };
   }, []);
 
   const statusCounts = useMemo(() => {
-    const counts: Record<ModelStatus, number> = { Diskon: 0, Pantau: 0, Normal: 0 };
-    for (const item of items) counts[modelStatus(item)] += 1;
+    const counts: Record<RecommendationStatus, number> = {
+      Diskon: 0,
+      Pantau: 0,
+      Normal: 0,
+    };
+    for (const item of items) {
+      counts[deriveProductStatus(item)] += 1;
+    }
     return counts;
   }, [items]);
 
-  const sortedItems = useMemo(() => sortByPriority(items), [items]);
-
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return sortedItems.filter((item) => {
-      if (activeTab !== 'Semua' && modelStatus(item) !== activeTab) return false;
+    return items.filter((item) => {
+      const status = deriveProductStatus(item);
+      if (activeTab !== 'Semua' && status !== activeTab) return false;
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
         item.sku.toLowerCase().includes(q) ||
+        item.product_id.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q)
       );
     });
-  }, [sortedItems, activeTab, searchQuery]);
+  }, [items, activeTab, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -95,65 +90,60 @@ export function DasborPage() {
     safePage * PAGE_SIZE,
   );
 
-  /** Page numbers to render: first, last and ±1 around the current page. */
-  const pageButtons = useMemo(() => {
-    const wanted = new Set<number>([1, totalPages, safePage - 1, safePage, safePage + 1]);
-    return [...wanted]
-      .filter((p) => p >= 1 && p <= totalPages)
-      .sort((a, b) => a - b);
-  }, [safePage, totalPages]);
+  const metrics = useMemo(() => {
+    let totalTiedCapital = 0;
+    let expiringSoon = 0;
+    let expiringSoonCapital = 0;
+    let totalIncrementalProfit = 0;
 
-  const totalStockValue = useMemo(
-    () => items.reduce((sum, p) => sum + stockValue(p), 0),
-    [items],
-  );
-  const expiringSoonCount = useMemo(
-    () => items.filter((p) => p.days_to_expiry <= 7).length,
-    [items],
-  );
-  const extraProfit = useMemo(
-    () => items.reduce((sum, p) => sum + Math.max(0, p.expected_incremental_profit), 0),
-    [items],
-  );
+    for (const item of items) {
+      const cap = deriveTiedCapital(item);
+      totalTiedCapital += cap;
+      if (item.days_to_expiry <= 3) {
+        expiringSoon += 1;
+        expiringSoonCapital += cap;
+      }
+      if (item.expected_incremental_profit > 0) {
+        totalIncrementalProfit += item.expected_incremental_profit;
+      }
+    }
+    return {
+      totalTiedCapital,
+      expiringSoon,
+      expiringSoonCapital,
+      totalIncrementalProfit,
+    };
+  }, [items]);
 
   const asOfLabel = overview
     ? `Data per ${formatIsoDateId(overview.as_of)}`
-    : 'Memuat data…';
-  const subtitle = overview
-    ? `Data per ${formatIsoDateId(overview.as_of)} · ${formatInteger(
-        overview.product_count,
-      )} produk dianalisis model diskon`
-    : 'Memuat data model…';
+    : 'Data per 30 Sep 2026';
 
   const handleDownloadCsv = () => {
     const headers = [
       'product_id',
-      'name',
       'sku',
+      'name',
       'category',
       'stock_open',
       'days_to_expiry',
       'list_price',
       'unit_cost',
-      'stock_value',
       'recommended_discount_pct',
       'expected_incremental_profit',
-      'status',
     ];
     const rows = filteredItems.map((item) =>
       [
         item.product_id,
+        item.sku,
         `"${item.name.replace(/"/g, '""')}"`,
-        `"${item.sku.replace(/"/g, '""')}"`,
         `"${item.category.replace(/"/g, '""')}"`,
         item.stock_open,
         item.days_to_expiry,
         item.list_price,
         item.unit_cost,
-        stockValue(item),
         item.recommended_discount_pct,
         item.expected_incremental_profit,
-        modelStatus(item),
       ].join(','),
     );
     const csv = [headers.join(','), ...rows].join('\n');
@@ -161,7 +151,7 @@ export function DasborPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kapanin-dasbor-${overview?.as_of ?? 'model'}.csv`;
+    a.download = `kapanin-prioritas-stok-${overview?.as_of ?? 'demo'}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -176,27 +166,21 @@ export function DasborPage() {
         setPage(1);
       }}
     >
-      {error && !loading && (
-        <div className="kp-error-banner" role="alert">
-          <AlertTriangle size={16} strokeWidth={1.75} />
-          <span>Gagal memuat data model: {error}</span>
-        </div>
-      )}
-
-      {!loading && !error && (
-        <div className="kp-sim-banner" role="status">
-          <Info size={16} strokeWidth={1.75} />
-          <span>
-            Hasil model diskon berupa simulasi data sintetis dan belum
-            divalidasi di toko nyata.
-          </span>
+      {source === 'fallback' && !loading && (
+        <div className="kp-demo-banner" role="status">
+          Server <code>/api</code> belum terjangkau, menampilkan data fallback
+          lokal.
         </div>
       )}
 
       <div className="kp-section-head">
         <div>
           <h2 className="kp-section-head__title">Ringkasan stok</h2>
-          <p className="kp-section-head__sub">{subtitle}</p>
+          <p className="kp-section-head__sub">
+            {asOfLabel} · {formatInteger(overview?.product_count ?? items.length)}{' '}
+            produk aktif · {formatInteger(overview?.promotion_count ?? statusCounts.Diskon)}{' '}
+            disarankan diskon
+          </p>
         </div>
 
         <div className="kp-section-head__actions">
@@ -220,30 +204,28 @@ export function DasborPage() {
             <div className="kp-kpi-card__icon">
               <Wallet size={20} strokeWidth={1.75} />
             </div>
-            <span className="kp-kpi-card__label">Nilai stok (harga pokok)</span>
+            <span className="kp-kpi-card__label">Modal tertahan</span>
           </div>
           <div className="kp-kpi-card__value">
-            {loading ? '…' : formatRupiahCompact(totalStockValue)}
+            {formatRupiahCompact(metrics.totalTiedCapital)}
           </div>
           <div className="kp-kpi-card__hint">
-            {formatInteger(items.length)} produk berstok
+            di {formatInteger(overview?.product_count ?? items.length)} produk
           </div>
         </article>
 
         <article className="kp-kpi-card">
           <div className="kp-kpi-card__top">
             <div className="kp-kpi-card__icon">
-              <Tag size={20} strokeWidth={1.75} />
+              <AlertTriangle size={20} strokeWidth={1.75} />
             </div>
-            <span className="kp-kpi-card__label">Disarankan diskon</span>
+            <span className="kp-kpi-card__label">Kedaluwarsa ≤ 3 hari</span>
           </div>
           <div className="kp-kpi-card__value">
-            {loading ? '…' : formatInteger(overview?.promotion_count ?? 0)}
+            {formatInteger(metrics.expiringSoon)}
           </div>
           <div className="kp-kpi-card__hint">
-            produk · 5% {overview?.discount_counts['5'] ?? 0} · 10%{' '}
-            {overview?.discount_counts['10'] ?? 0} · 15%{' '}
-            {overview?.discount_counts['15'] ?? 0}
+            produk · {formatRupiahCompact(metrics.expiringSoonCapital)} tertahan
           </div>
         </article>
 
@@ -252,12 +234,12 @@ export function DasborPage() {
             <div className="kp-kpi-card__icon">
               <Clock size={20} strokeWidth={1.75} />
             </div>
-            <span className="kp-kpi-card__label">Kedaluwarsa ≤ 7 hari</span>
+            <span className="kp-kpi-card__label">Potensi tambah laba</span>
           </div>
           <div className="kp-kpi-card__value">
-            {loading ? '…' : formatInteger(expiringSoonCount)}
+            {formatRupiahCompact(metrics.totalIncrementalProfit)}
           </div>
-          <div className="kp-kpi-card__hint">produk mendekati kedaluwarsa</div>
+          <div className="kp-kpi-card__hint">estimasi model T-Learner</div>
         </article>
 
         <article className="kp-kpi-card">
@@ -265,12 +247,12 @@ export function DasborPage() {
             <div className="kp-kpi-card__icon">
               <Sparkles size={20} strokeWidth={1.75} />
             </div>
-            <span className="kp-kpi-card__label">Tambahan laba estimasi</span>
+            <span className="kp-kpi-card__label">Disarankan diskon</span>
           </div>
           <div className="kp-kpi-card__value">
-            {loading ? '…' : formatRupiahCompact(extraProfit)}
+            {formatInteger(overview?.promotion_count ?? statusCounts.Diskon)}
           </div>
-          <div className="kp-kpi-card__hint">vs tanpa diskon · simulasi</div>
+          <div className="kp-kpi-card__hint">minggu ini · prediksi Kapanin</div>
         </article>
       </section>
 
@@ -280,7 +262,8 @@ export function DasborPage() {
           <div>
             <h3 className="kp-table-card__title">Prioritas stok</h3>
             <p className="kp-table-card__sub">
-              Diskon lebih dulu, lalu pantau kedaluwarsa terdekat
+              Data langsung dari <code>/api/products</code> &amp;{' '}
+              <code>/api/overview</code>
             </p>
           </div>
 
@@ -288,7 +271,7 @@ export function DasborPage() {
             <div className="kp-tab-track" role="tablist">
               {(
                 [
-                  { id: 'Semua', label: 'Semua' },
+                  { id: 'Semua', label: `Semua · ${items.length}` },
                   { id: 'Diskon', label: `Diskon · ${statusCounts.Diskon}` },
                   { id: 'Pantau', label: `Pantau · ${statusCounts.Pantau}` },
                   { id: 'Normal', label: `Normal · ${statusCounts.Normal}` },
@@ -335,8 +318,7 @@ export function DasborPage() {
                 <th>Produk</th>
                 <th className="is-num">Stok</th>
                 <th className="is-num">Kedaluwarsa</th>
-                <th className="is-num">Harga jual</th>
-                <th className="is-num">Nilai stok</th>
+                <th className="is-num">Modal tertahan</th>
                 <th>Status</th>
                 <th>Rekomendasi</th>
                 <th aria-label="Detail" />
@@ -345,40 +327,20 @@ export function DasborPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="kp-table__empty">
-                    Memuat data prioritas stok…
-                  </td>
-                </tr>
-              ) : error ? (
-                <tr>
-                  <td colSpan={8} className="kp-table__empty">
-                    Data model tidak tersedia. Perbaiki koneksi lalu muat ulang
-                    halaman.
+                  <td colSpan={7} className="kp-table__empty">
+                    Memuat data dari /api/products…
                   </td>
                 </tr>
               ) : visibleItems.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="kp-table__empty">
+                  <td colSpan={7} className="kp-table__empty">
                     Tidak ada produk yang cocok dengan filter saat ini.
                   </td>
                 </tr>
               ) : (
                 visibleItems.map((item) => {
-                  const status = modelStatus(item);
-                  const reco =
-                    status === 'Diskon'
-                      ? {
-                          title: `Diskon ${item.recommended_discount_pct}%`,
-                          subtitle: `laba +${formatRupiahCompact(
-                            Math.max(0, item.expected_incremental_profit),
-                          )}`,
-                        }
-                      : status === 'Pantau'
-                        ? {
-                            title: 'Harga normal',
-                            subtitle: 'diskon belum menguntungkan',
-                          }
-                        : { title: 'Harga normal', subtitle: 'stok aman' };
+                  const status = deriveProductStatus(item);
+                  const tiedCapital = deriveTiedCapital(item);
                   return (
                     <tr
                       key={item.product_id}
@@ -394,21 +356,24 @@ export function DasborPage() {
                       <td className="is-num">
                         {formatInteger(item.stock_open)}
                       </td>
-                      <td className="is-num">
-                        {expiryLabel(item.days_to_expiry)}
-                      </td>
-                      <td className="is-num">
-                        {formatRupiahExact(item.list_price)}
-                      </td>
+                      <td className="is-num">{item.days_to_expiry} hari</td>
                       <td className="is-num is-strong">
-                        {formatRupiahCompact(stockValue(item))}
+                        {formatRupiahCompact(tiedCapital)}
                       </td>
                       <td>
                         <StatusBadge status={status} />
                       </td>
                       <td>
-                        <div className="kp-reco-cell__title">{reco.title}</div>
-                        <div className="kp-reco-cell__sub">{reco.subtitle}</div>
+                        <div className="kp-reco-cell__title">
+                          {item.recommended_discount_pct > 0
+                            ? `Diskon ${item.recommended_discount_pct}%`
+                            : 'Harga normal'}
+                        </div>
+                        <div className="kp-reco-cell__sub">
+                          {item.expected_incremental_profit > 0
+                            ? `+${formatRupiahCompact(item.expected_incremental_profit)} laba`
+                            : 'margin optimal'}
+                        </div>
                       </td>
                       <td className="kp-table__chevron">
                         <ChevronRight size={18} strokeWidth={1.75} />
@@ -428,14 +393,10 @@ export function DasborPage() {
           </span>
 
           <div className="kp-pagination">
-            {pageButtons.map((p, index) => (
-              <span key={p} className="kp-pagination__group">
-                {index > 0 && p - pageButtons[index - 1] > 1 && (
-                  <span className="kp-page-ellipsis" aria-hidden="true">
-                    …
-                  </span>
-                )}
+            {Array.from({ length: Math.min(totalPages, 8) }, (_, i) => i + 1).map(
+              (p) => (
                 <button
+                  key={p}
                   type="button"
                   className={`kp-page-btn ${
                     p === safePage ? 'kp-page-btn--active' : ''
@@ -444,8 +405,11 @@ export function DasborPage() {
                 >
                   {p}
                 </button>
-              </span>
-            ))}
+              ),
+            )}
+            {totalPages > 8 && (
+              <span style={{ padding: '0 4px' }}>… {totalPages}</span>
+            )}
           </div>
         </div>
       </section>

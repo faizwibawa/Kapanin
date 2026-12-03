@@ -6,6 +6,7 @@ WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+ENV KAPANIN_BASE_PATH=/app/
 RUN npm run build
 
 FROM nginx:1.28-alpine

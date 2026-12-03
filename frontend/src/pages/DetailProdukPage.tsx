@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, Calendar, Check, ChevronLeft, Sparkles } from 'lucide-react';
+import { Calendar, Check, ChevronLeft, Sparkles } from 'lucide-react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -14,247 +13,159 @@ import {
 } from 'recharts';
 import { AppShell } from '../components/AppShell';
 import { Button } from '../components/Button';
+import { Input } from '../components/Input';
 import { StatusBadge } from '../components/StatusBadge';
 import {
-  expiryLabel,
-  fetchModelProducts,
-  marginOnListPct,
-  maxSafeDiscountPct,
-  modelStatus,
-  recommendWithTiming,
-  type ModelProduct,
-  type RecommendResult,
-} from '../lib/modelApi';
+  calculateMarginMetrics,
+  deriveProductStatus,
+  deriveTiedCapital,
+  fetchProducts,
+  postRecommend,
+} from '../lib/api';
 import {
   formatInteger,
   formatIsoDateId,
+  formatRupiahCompact,
   formatRupiahExact,
 } from '../lib/format';
+import type { ApiProductItem, ApiRecommendResponse } from '../types/kapanin';
 import './DetailProdukPage.css';
-
-const BAR_TEAL = '#0f7a6e';
-const BAR_TEAL_LIGHT = '#8fc6c0';
-const BAR_GREY = '#c4cbd3';
-
-interface ChartDatum {
-  discount: string;
-  profit: number;
-  fill: string;
-  label: string;
-  optionIndex: number;
-}
 
 export function DetailProdukPage() {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const [product, setProduct] = useState<ModelProduct | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
-  const [stockInput, setStockInput] = useState('');
-  const [daysInput, setDaysInput] = useState('');
-  const [lastRun, setLastRun] = useState<{ stock: number; days: number } | null>(
-    null,
-  );
-
-  const [result, setResult] = useState<RecommendResult | null>(null);
-  const [scenarioLoading, setScenarioLoading] = useState(false);
-  const [scenarioError, setScenarioError] = useState<string | null>(null);
-
+  const [product, setProduct] = useState<ApiProductItem | null>(null);
+  const [recommend, setRecommend] = useState<ApiRecommendResponse | null>(null);
+  const [stockInput, setStockInput] = useState('0');
+  const [expiryInput, setExpiryInput] = useState('1');
+  const [recalculating, setRecalculating] = useState(false);
+  const [selectedDiscount, setSelectedDiscount] = useState<number | null>(null);
   const [decision, setDecision] = useState<'none' | 'applied' | 'ignored'>('none');
 
-  // Resolve the product: route id, or the one with the largest
-  // expected_incremental_profit when no id is given (Req 4.1).
   useEffect(() => {
     let cancelled = false;
-    setProduct(null);
-    setLoadError(null);
-    setDecision('none');
+    fetchProducts().then(async (res) => {
+      if (cancelled) return;
+      const found =
+        (id ? res.data.items.find((p) => p.product_id === id) : undefined) ??
+        res.data.items[0];
+      if (!found) return;
+      setProduct(found);
+      setStockInput(String(found.stock_open));
+      setExpiryInput(String(found.days_to_expiry));
+      setSelectedDiscount(null);
+      setDecision('none');
 
-    fetchModelProducts()
-      .then((items) => {
-        if (cancelled) return;
-        if (items.length === 0) {
-          setLoadError('Tidak ada produk dari model.');
-          return;
-        }
-        const found = id
-          ? items.find((p) => p.product_id === id)
-          : [...items].sort(
-              (a, b) => b.expected_incremental_profit - a.expected_incremental_profit,
-            )[0];
-        if (!found) {
-          setLoadError(`Produk dengan id ${id} tidak ditemukan pada model.`);
-          return;
-        }
-        setProduct(found);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setLoadError(
-          err instanceof Error ? err.message : 'Gagal memuat data model.',
-        );
+      const recRes = await postRecommend({
+        product_id: found.product_id,
+        stock_open: found.stock_open,
+        days_to_expiry: found.days_to_expiry,
       });
-
+      if (!cancelled) setRecommend(recRes.data);
+    });
     return () => {
       cancelled = true;
     };
   }, [id]);
 
-  // Run the scenario once the product is resolved, and on "Hitung ulang".
-  const runScenario = useCallback(
-    (stock: number, days: number) => {
-      if (!product) return;
-      setScenarioLoading(true);
-      setScenarioError(null);
-      recommendWithTiming(product, stock, days)
-        .then((res) => {
-          setResult(res);
-          setLastRun({ stock, days });
-        })
-        .catch((err: unknown) => {
-          setScenarioError(
-            err instanceof Error ? err.message : 'Gagal menghitung skenario.',
-          );
-        })
-        .finally(() => setScenarioLoading(false));
-    },
-    [product],
-  );
-
-  useEffect(() => {
+  const handleRecalculate = async (e: FormEvent) => {
+    e.preventDefault();
     if (!product) return;
-    setStockInput(String(product.stock_open));
-    setDaysInput(String(product.days_to_expiry));
-    setResult(null);
-    setLastRun(null);
-    setScenarioError(null);
+    setRecalculating(true);
+    const stockVal = Math.max(0, Number(stockInput) || 0);
+    const expiryVal = Math.max(0, Number(expiryInput) || 0);
+    const recRes = await postRecommend({
+      product_id: product.product_id,
+      stock_open: stockVal,
+      days_to_expiry: expiryVal,
+    });
+    setRecommend(recRes.data);
+    setRecalculating(false);
+    setSelectedDiscount(null);
     setDecision('none');
-    runScenario(product.stock_open, product.days_to_expiry);
-  }, [product, runScenario]);
-
-  const handleRecalculate = () => {
-    const stock = Math.max(0, Math.min(10000, Math.round(Number(stockInput))));
-    const days = Math.max(0, Math.min(365, Math.round(Number(daysInput))));
-    if (!Number.isFinite(stock) || !Number.isFinite(days)) {
-      setScenarioError('Stok dan hari kedaluwarsa harus berupa angka.');
-      return;
-    }
-    setStockInput(String(stock));
-    setDaysInput(String(days));
-    runScenario(stock, days);
   };
-
-  const status = product ? modelStatus(product) : null;
-  const pct = result?.recommended_discount_pct ?? product?.recommended_discount_pct ?? 0;
-
-  const selectedOption = useMemo(
-    () => result?.options.find((o) => o.discount_pct === pct) ?? null,
-    [result, pct],
-  );
-
-  const noDiscountOption = useMemo(
-    () => result?.options.find((o) => o.discount_pct === 0) ?? null,
-    [result],
-  );
-
-  const chartData = useMemo<ChartDatum[]>(() => {
-    if (!result) return [];
-    const sorted = [...result.options].sort((a, b) => a.discount_pct - b.discount_pct);
-    return sorted.map((o) => ({
-      discount: `${o.discount_pct}%`,
-      profit: o.expected_profit,
-      fill: !o.feasible
-        ? BAR_GREY
-        : o.discount_pct === pct
-          ? BAR_TEAL
-          : BAR_TEAL_LIGHT,
-      label: !o.feasible ? 'melanggar margin' : '',
-      optionIndex: sorted.indexOf(o),
-    }));
-  }, [result, pct]);
-
-  const sortedOptions = useMemo(
-    () =>
-      result
-        ? [...result.options].sort((a, b) => a.discount_pct - b.discount_pct)
-        : [],
-    [result],
-  );
-
-  const chartTooltip = (props: { active?: boolean; payload?: unknown }) => {
-    const entries = Array.isArray(props.payload) ? props.payload : [];
-    const datum = (entries[0] as { payload?: ChartDatum } | undefined)?.payload;
-    if (!props.active || !datum) return null;
-    const option = sortedOptions[datum.optionIndex];
-    if (!option) return null;
-    return (
-      <div className="kp-chart-tooltip">
-        <div className="kp-chart-tooltip__title">Diskon {option.discount_pct}%</div>
-        <div>Harga diskon: {formatRupiahExact(option.discount_price)}</div>
-        <div>Unit terjual (prediksi): {formatInteger(option.predicted_units)}</div>
-        <div>Sisa stok: {formatInteger(option.leftover_units)}</div>
-        <div>Laba estimasi: {formatRupiahExact(option.expected_profit)}</div>
-      </div>
-    );
-  };
-
-  const bullets = useMemo(() => {
-    if (!product || !result || !lastRun) return [];
-    const chosenUnits = selectedOption?.predicted_units ?? 0;
-    const zeroUnits = noDiscountOption?.predicted_units ?? 0;
-    const infeasible = result.options.filter((o) => !o.feasible);
-    const list: string[] = [
-      `Stok ${formatInteger(lastRun.stock)} unit, kedaluwarsa ${expiryLabel(lastRun.days).toLowerCase()}.`,
-      `Prediksi terjual ${formatInteger(chosenUnits)} unit dengan opsi terpilih vs ${formatInteger(zeroUnits)} unit tanpa diskon.`,
-      result.expected_incremental_profit > 0
-        ? `Estimasi tambahan laba ${formatRupiahExact(result.expected_incremental_profit)} dibanding tanpa diskon.`
-        : 'Diskon tidak menaikkan laba pada skenario ini; harga normal dipertahankan.',
-      infeasible.length > 0
-        ? `Opsi yang melanggar batas margin 5%: ${infeasible.map((o) => `${o.discount_pct}%`).join(', ')}.`
-        : 'Semua opsi memenuhi batas margin 5%.',
-      'Hasil simulasi; belum divalidasi di toko nyata.',
-    ];
-    return list;
-  }, [product, result, lastRun, selectedOption, noDiscountOption]);
-
-  if (!product && !loadError) {
-    return (
-      <AppShell title="Detail Produk">
-        <div className="kp-detail-loading">Memuat detail produk…</div>
-      </AppShell>
-    );
-  }
 
   if (!product) {
     return (
       <AppShell title="Detail Produk">
-        <div className="kp-error-banner" role="alert">
-          <AlertTriangle size={16} strokeWidth={1.75} />
-          <span>Gagal memuat data model: {loadError}</span>
-        </div>
-        <button
-          type="button"
-          className="kp-back-link"
-          onClick={() => navigate('/dasbor')}
-        >
-          <ChevronLeft size={16} strokeWidth={1.75} />
-          <span>Kembali ke Dasbor</span>
-        </button>
+        <div className="kp-detail-loading">Memuat detail produk dari /api…</div>
       </AppShell>
     );
   }
 
-  const listPrice = product.list_price;
-  const unitCost = product.unit_cost;
-  const maxSafe = maxSafeDiscountPct(listPrice, unitCost);
-  const safeFill =
-    maxSafe > 0 ? Math.min(100, Math.max(0, (pct / maxSafe) * 100)) : 0;
-  const marginAfterPct = marginOnListPct(listPrice, unitCost, pct);
-  const discountedPrice = Math.round(listPrice * (1 - pct / 100));
-  const timing = result?.timing;
-  const scenarioStock = lastRun?.stock ?? product.stock_open;
-  const scenarioDays = lastRun?.days ?? product.days_to_expiry;
+  const recommendedDiscount =
+    recommend?.recommended_discount_pct ?? product.recommended_discount_pct;
+  const activeDiscount = selectedDiscount ?? recommendedDiscount;
+  const options = recommend?.options ?? [];
+  const noDiscountProfit =
+    options.find((opt) => opt.discount_pct === 0)?.expected_profit ??
+    product.expected_profit_no_discount;
+
+  let estimatedProfitAtDiscount =
+    recommend?.expected_incremental_profit !== undefined
+      ? noDiscountProfit + recommend.expected_incremental_profit
+      : product.expected_profit_recommended;
+
+  if (options.length > 0) {
+    const exact = options.find((opt) => opt.discount_pct === activeDiscount);
+    if (exact) {
+      estimatedProfitAtDiscount = exact.expected_profit;
+    } else {
+      const sorted = [...options]
+        .filter((o) => o.feasible)
+        .sort((a, b) => a.discount_pct - b.discount_pct);
+      if (sorted.length > 0) {
+        const lower =
+          [...sorted].reverse().find((o) => o.discount_pct <= activeDiscount) ??
+          sorted[0];
+        const upper =
+          sorted.find((o) => o.discount_pct >= activeDiscount) ??
+          sorted[sorted.length - 1];
+        if (lower.discount_pct === upper.discount_pct) {
+          estimatedProfitAtDiscount = lower.expected_profit;
+        } else {
+          const ratio =
+            (activeDiscount - lower.discount_pct) /
+            (upper.discount_pct - lower.discount_pct);
+          estimatedProfitAtDiscount = Math.round(
+            lower.expected_profit +
+              ratio * (upper.expected_profit - lower.expected_profit),
+          );
+        }
+      }
+    }
+  }
+
+  const activeIncProfit = estimatedProfitAtDiscount - noDiscountProfit;
+  const currentStock = recommend?.scenario.stock_open ?? product.stock_open;
+  const currentExpiry =
+    recommend?.scenario.days_to_expiry ?? product.days_to_expiry;
+
+  const status = deriveProductStatus({
+    ...product,
+    recommended_discount_pct: activeDiscount,
+    days_to_expiry: currentExpiry,
+  });
+
+  const margin = calculateMarginMetrics(
+    product.list_price,
+    product.unit_cost,
+    activeDiscount,
+  );
+  const safeRatio =
+    margin.maxSafeDiscountPct > 0
+      ? Math.min(100, (activeDiscount / margin.maxSafeDiscountPct) * 100)
+      : 0;
+
+  const chartData = (recommend?.options ?? []).map((opt) => ({
+    label: `${opt.discount_pct}%`,
+    discount_pct: opt.discount_pct,
+    predicted_units: Number(opt.predicted_units.toFixed(2)),
+    expected_profit: opt.expected_profit,
+    feasible: opt.feasible,
+    isRecommended: opt.discount_pct === activeDiscount,
+  }));
 
   return (
     <AppShell title="Detail Produk">
@@ -270,14 +181,11 @@ export function DetailProdukPage() {
       <div className="kp-detail-header">
         <div className="kp-detail-header__title-row">
           <h2 className="kp-detail-header__title">{product.name}</h2>
-          {status && <StatusBadge status={status} />}
+          <StatusBadge status={status} />
         </div>
         <p className="kp-detail-header__meta">
-          {product.sku} · {product.category} · snapshot{' '}
+          {product.sku} · {product.product_id} · {product.category} · Data per{' '}
           {formatIsoDateId(product.date)}
-        </p>
-        <p className="kp-sim-note">
-          Hasil simulasi sintetis model diskon; belum divalidasi di toko nyata.
         </p>
       </div>
 
@@ -286,219 +194,148 @@ export function DetailProdukPage() {
         <div className="kp-detail-left">
           <div className="kp-stat-row">
             <div className="kp-stat-tile">
-              <span className="kp-stat-tile__label">Stok</span>
+              <span className="kp-stat-tile__label">Stok saat ini</span>
               <span className="kp-stat-tile__value">
-                {formatInteger(scenarioStock)} unit
+                {formatInteger(currentStock)} unit
               </span>
             </div>
             <div className="kp-stat-tile">
-              <span className="kp-stat-tile__label">Kedaluwarsa</span>
+              <span className="kp-stat-tile__label">Sisa kedaluwarsa</span>
+              <span className="kp-stat-tile__value">{currentExpiry} hari</span>
+            </div>
+            <div className="kp-stat-tile">
+              <span className="kp-stat-tile__label">Estimasi laba</span>
               <span className="kp-stat-tile__value">
-                {expiryLabel(scenarioDays)}
+                {formatRupiahExact(estimatedProfitAtDiscount)}
+              </span>
+              <span className="kp-stat-tile__sub">
+                {activeIncProfit > 0
+                  ? `+${formatRupiahCompact(activeIncProfit)} vs tanpa diskon`
+                  : activeIncProfit < 0
+                    ? `${formatRupiahCompact(activeIncProfit)} vs tanpa diskon`
+                    : 'sama dengan tanpa diskon'}
               </span>
             </div>
             <div className="kp-stat-tile">
-              <span className="kp-stat-tile__label">Nilai stok</span>
+              <span className="kp-stat-tile__label">Modal tertahan</span>
               <span className="kp-stat-tile__value">
-                {formatRupiahExact(scenarioStock * unitCost)}
-              </span>
-            </div>
-            <div className="kp-stat-tile">
-              <span className="kp-stat-tile__label">Tambahan laba est.</span>
-              <span className="kp-stat-tile__value">
-                {result
-                  ? formatRupiahExact(Math.max(0, result.expected_incremental_profit))
-                  : '—'}
+                {formatRupiahCompact(deriveTiedCapital(product))}
               </span>
             </div>
           </div>
 
-          {/* Scenario form */}
-          <section className="kp-scenario-card" aria-label="Skenario">
-            <div className="kp-scenario-card__head">
-              <div>
-                <h3 className="kp-scenario-card__title">Skenario</h3>
-                <p className="kp-scenario-card__sub">
-                  Ubah stok atau hari menuju kedaluwarsa, lalu hitung ulang
-                  rekomendasi model.
-                </p>
-              </div>
-            </div>
-            <div className="kp-scenario-form">
-              <label className="kp-scenario-field">
-                <span>Stok (unit)</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={10000}
-                  step={1}
-                  value={stockInput}
-                  onChange={(e) => setStockInput(e.target.value)}
-                />
-              </label>
-              <label className="kp-scenario-field">
-                <span>Hari menuju kedaluwarsa</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={365}
-                  step={1}
-                  value={daysInput}
-                  onChange={(e) => setDaysInput(e.target.value)}
-                />
-              </label>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={handleRecalculate}
-                disabled={scenarioLoading}
-              >
-                {scenarioLoading ? 'Menghitung…' : 'Hitung ulang'}
-              </Button>
-            </div>
-            {scenarioError && (
-              <div className="kp-error-banner" role="alert">
-                <AlertTriangle size={16} strokeWidth={1.75} />
-                <span>{scenarioError}</span>
-              </div>
-            )}
-          </section>
-
-          {/* Discount options comparison chart */}
+          {/* Recharts BarChart comparing 4 options from POST /api/recommend */}
           <section className="kp-chart-card" aria-label="Perbandingan opsi diskon">
             <div className="kp-chart-card__head">
               <div>
-                <h3 className="kp-chart-card__title">Perbandingan opsi diskon</h3>
+                <h3 className="kp-chart-card__title">
+                  Prediksi unit terjual per opsi diskon
+                </h3>
                 <p className="kp-chart-card__sub">
-                  Laba estimasi per opsi diskon 0/5/10/15% pada skenario saat ini
+                  Output langsung model <code>POST /api/recommend</code> (0%, 5%,
+                  10%, 15%)
                 </p>
               </div>
               <div className="kp-chart-legend">
                 <span className="kp-legend-item">
-                  <span
-                    className="kp-legend-swatch"
-                    style={{ backgroundColor: BAR_TEAL }}
-                  />
-                  Opsi terpilih
+                  <span className="kp-legend-swatch kp-legend-swatch--actual" />
+                  Terpilih
                 </span>
                 <span className="kp-legend-item">
-                  <span
-                    className="kp-legend-swatch"
-                    style={{ backgroundColor: BAR_TEAL_LIGHT }}
-                  />
-                  Layak
-                </span>
-                <span className="kp-legend-item">
-                  <span
-                    className="kp-legend-swatch"
-                    style={{ backgroundColor: BAR_GREY }}
-                  />
-                  Melanggar margin
+                  <span className="kp-legend-swatch kp-legend-swatch--forecast" />
+                  Opsi lain
                 </span>
               </div>
             </div>
 
-            {result ? (
-              <>
-                <div className="kp-chart-box">
-                  <ResponsiveContainer width="100%" height={235}>
-                    <BarChart
-                      data={chartData}
-                      margin={{ top: 26, right: 8, left: -8, bottom: 4 }}
-                    >
-                      <CartesianGrid
-                        vertical={false}
-                        stroke="#e6eaee"
-                        strokeDasharray="0"
+            <div className="kp-chart-box">
+              <ResponsiveContainer width="100%" height={235}>
+                <BarChart
+                  data={chartData}
+                  margin={{ top: 14, right: 16, left: -16, bottom: 4 }}
+                >
+                  <CartesianGrid
+                    vertical={false}
+                    stroke="#e6eaee"
+                    strokeDasharray="0"
+                  />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={{ stroke: '#c4cbd3' }}
+                    tickLine={false}
+                    tick={{ fill: '#4e5966', fontSize: 12, fontWeight: 600 }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#9aa4af', fontSize: 12, fontWeight: 500 }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(15, 107, 99, 0.06)' }}
+                    contentStyle={{
+                      borderRadius: 8,
+                      border: '1px solid #dce1e6',
+                      fontSize: 12,
+                    }}
+                  />
+                  <Bar
+                    dataKey="predicted_units"
+                    name="Prediksi terjual (unit)"
+                    barSize={44}
+                    radius={[6, 6, 0, 0]}
+                    animationDuration={350}
+                    animationEasing="ease-out"
+                  >
+                    {chartData.map((entry) => (
+                      <Cell
+                        key={entry.label}
+                        fill={entry.isRecommended ? '#0f7a6e' : '#fde7bf'}
+                        stroke={entry.isRecommended ? '#0f7a6e' : '#e08a00'}
+                        strokeWidth={entry.isRecommended ? 0 : 1.25}
+                        style={{ transition: 'fill 0.25s ease, stroke 0.25s ease' }}
                       />
-                      <XAxis
-                        dataKey="discount"
-                        axisLine={{ stroke: '#c4cbd3' }}
-                        tickLine={false}
-                        tick={{ fill: '#4e5966', fontSize: 12, fontWeight: 500 }}
-                      />
-                      <YAxis
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{
-                          fill: '#9aa4af',
-                          fontSize: 12,
-                          fontWeight: 500,
-                        }}
-                        tickFormatter={(v: number) =>
-                          `${new Intl.NumberFormat('id-ID', {
-                            notation: 'compact',
-                          }).format(v)}`
-                        }
-                      />
-                      <Tooltip
-                        cursor={{ fill: 'rgba(15, 107, 99, 0.06)' }}
-                        content={chartTooltip}
-                      />
-                      <Bar
-                        dataKey="profit"
-                        name="Laba estimasi"
-                        barSize={44}
-                        radius={[4, 4, 0, 0]}
-                      >
-                        {chartData.map((d) => (
-                          <Cell key={d.discount} fill={d.fill} />
-                        ))}
-                        <LabelList
-                          dataKey="label"
-                          position="top"
-                          fill="#8a94a0"
-                          fontSize={10}
-                          fontWeight={600}
-                        />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
 
-                <table className="kp-options-table">
-                  <thead>
-                    <tr>
-                      <th>Diskon</th>
-                      <th>Harga</th>
-                      <th>Prediksi terjual</th>
-                      <th>Sisa</th>
-                      <th>Laba estimasi</th>
-                      <th>Layak?</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sortedOptions.map((o) => (
-                        <tr
-                          key={o.discount_pct}
-                          className={
-                            o.discount_pct === pct ? 'kp-options-table__selected' : ''
-                          }
-                        >
-                          <td>{o.discount_pct}%</td>
-                          <td>{formatRupiahExact(o.discount_price)}</td>
-                          <td>{formatInteger(o.predicted_units)}</td>
-                          <td>{formatInteger(o.leftover_units)}</td>
-                          <td>{formatRupiahExact(o.expected_profit)}</td>
-                          <td>
-                            {o.feasible ? (
-                              <span className="kp-options-feasible">Layak</span>
-                            ) : (
-                              <span className="kp-options-infeasible">
-                                Tidak (margin &lt; 5%)
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </>
-            ) : (
-              <div className="kp-detail-loading">
-                {scenarioLoading ? 'Menghitung skenario…' : 'Menunggu hasil skenario…'}
-              </div>
-            )}
+            {/* 4 Options Comparison Rows (clickable) */}
+            <div className="kp-options-list" role="radiogroup" aria-label="Pilih opsi diskon">
+              {(recommend?.options ?? []).map((opt) => {
+                const isSelected = opt.discount_pct === activeDiscount;
+                const isRecommended = opt.discount_pct === recommendedDiscount;
+                return (
+                  <button
+                    key={opt.discount_pct}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    disabled={!opt.feasible}
+                    onClick={() => {
+                      setSelectedDiscount(opt.discount_pct);
+                      setDecision('none');
+                    }}
+                    className={`kp-option-row ${isSelected ? 'is-selected' : ''} ${
+                      !opt.feasible ? 'is-disabled' : ''
+                    }`}
+                  >
+                    <span className="kp-option-row__pct">{opt.discount_pct}%</span>
+                    <span className="kp-option-row__units">
+                      {opt.feasible
+                        ? `${Math.round(opt.predicted_units)} unit diperkirakan terjual`
+                        : 'Tidak memenuhi batas margin'}
+                      {isRecommended && (
+                        <span className="kp-option-row__tag">Rekomendasi</span>
+                      )}
+                    </span>
+                    <span className="kp-option-row__profit">
+                      {opt.feasible ? formatRupiahExact(opt.expected_profit) : '—'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </section>
 
           {/* Product Info Card */}
@@ -507,32 +344,37 @@ export function DetailProdukPage() {
             <div className="kp-info-grid">
               <div>
                 <div className="kp-info-label">Harga jual</div>
-                <div className="kp-info-val">{formatRupiahExact(listPrice)}</div>
+                <div className="kp-info-val">
+                  {formatRupiahExact(product.list_price)}
+                </div>
               </div>
               <div>
                 <div className="kp-info-label">Harga pokok</div>
-                <div className="kp-info-val">{formatRupiahExact(unitCost)}</div>
+                <div className="kp-info-val">
+                  {formatRupiahExact(product.unit_cost)}
+                </div>
               </div>
               <div>
                 <div className="kp-info-label">Margin saat ini</div>
                 <div className="kp-info-val">
-                  {marginOnListPct(listPrice, unitCost, 0)
-                    .toFixed(1)
-                    .replace('.', ',')}
-                  %
+                  {margin.currentMarginPct.toFixed(1).replace('.', ',')}%
+                </div>
+              </div>
+              <div>
+                <div className="kp-info-label">Laba tanpa diskon</div>
+                <div className="kp-info-val">
+                  {formatRupiahExact(product.expected_profit_no_discount)}
+                </div>
+              </div>
+              <div>
+                <div className="kp-info-label">Laba dengan rekomendasi</div>
+                <div className="kp-info-val">
+                  {formatRupiahExact(product.expected_profit_recommended)}
                 </div>
               </div>
               <div>
                 <div className="kp-info-label">Kategori</div>
                 <div className="kp-info-val">{product.category}</div>
-              </div>
-              <div>
-                <div className="kp-info-label">SKU</div>
-                <div className="kp-info-val">{product.sku}</div>
-              </div>
-              <div>
-                <div className="kp-info-label">Snapshot</div>
-                <div className="kp-info-val">{formatIsoDateId(product.date)}</div>
               </div>
             </div>
           </section>
@@ -547,15 +389,13 @@ export function DetailProdukPage() {
             </div>
 
             <div className="kp-reco-panel__discount">
-              {pct > 0 ? `Diskon ${pct}%` : 'Tanpa diskon'}
+              {activeDiscount > 0 ? `Diskon ${activeDiscount}%` : 'Harga normal (0%)'}
             </div>
 
             <div className="kp-reco-panel__timing">
               <Calendar size={15} strokeWidth={1.75} />
               <span>
-                {timing
-                  ? `Waktu terbaik mulai: ${formatIsoDateId(timing.date)} · dibanding ${timing.days_compared} hari ke depan`
-                  : 'Menghitung waktu terbaik…'}
+                Sisa kedaluwarsa {currentExpiry} hari · stok {currentStock} unit
               </span>
             </div>
 
@@ -563,32 +403,42 @@ export function DetailProdukPage() {
               <div>
                 <div className="kp-price-box__label">Harga sekarang</div>
                 <div className="kp-price-box__old">
-                  {formatRupiahExact(listPrice)}
+                  {formatRupiahExact(product.list_price)}
                 </div>
               </div>
               <div className="kp-price-box__right">
                 <div className="kp-price-box__label">Harga setelah diskon</div>
                 <div className="kp-price-box__new">
-                  {formatRupiahExact(discountedPrice)}
+                  {formatRupiahExact(margin.discountedPrice)}
                 </div>
               </div>
             </div>
 
             <div className="kp-margin-meter">
               <div className="kp-margin-meter__labels">
-                <span>Ruang diskon aman</span>
-                <span>maks. {maxSafe.toFixed(1).replace('.', ',')}%</span>
+                <label htmlFor="discount-slider">Atur diskon (0%–{margin.maxSafeDiscountPct}%)</label>
+                <span>maks. {margin.maxSafeDiscountPct}%</span>
               </div>
-              <div className="kp-margin-meter__track">
-                <div
-                  className="kp-margin-meter__fill"
-                  style={{ width: `${safeFill}%` }}
-                />
-              </div>
+              <input
+                id="discount-slider"
+                type="range"
+                className="kp-discount-slider"
+                min={0}
+                max={margin.maxSafeDiscountPct}
+                step={1}
+                value={Math.min(activeDiscount, margin.maxSafeDiscountPct)}
+                style={{
+                  background: `linear-gradient(to right, var(--kp-bg-brand) ${safeRatio}%, var(--kp-bg-subtle) ${safeRatio}%)`,
+                }}
+                onChange={(e) => {
+                  setSelectedDiscount(Number(e.target.value));
+                  setDecision('none');
+                }}
+              />
               <div className="kp-margin-meter__caption">
                 Margin setelah diskon{' '}
-                {marginAfterPct.toFixed(1).replace('.', ',')}% dari harga normal ·
-                minimum 5%
+                {margin.marginAfterDiscountPct.toFixed(1).replace('.', ',')}% ·
+                batas minimum 8%
               </div>
             </div>
 
@@ -597,12 +447,15 @@ export function DetailProdukPage() {
                 variant="primary"
                 size="md"
                 fullWidth
-                disabled={pct <= 0}
                 onClick={() => setDecision('applied')}
               >
                 {decision === 'applied'
-                  ? `Diskon ${pct}% diterapkan`
-                  : `Terapkan diskon ${pct}%`}
+                  ? activeDiscount > 0
+                    ? `Diskon ${activeDiscount}% diterapkan`
+                    : 'Harga normal diterapkan'
+                  : activeDiscount > 0
+                    ? `Terapkan diskon ${activeDiscount}%`
+                    : 'Tetapkan harga normal'}
               </Button>
               <Button
                 variant="secondary"
@@ -610,25 +463,72 @@ export function DetailProdukPage() {
                 fullWidth
                 onClick={() => setDecision('ignored')}
               >
-                {decision === 'ignored' ? 'Diabaikan' : 'Abaikan'}
+                {decision === 'ignored'
+                  ? 'Diabaikan minggu ini'
+                  : 'Abaikan minggu ini'}
               </Button>
             </div>
 
             <p className="kp-reco-panel__foot">
-              Tindakan ini hanya status lokal sesi · Keputusan akhir tetap di
-              tangan Anda.
+              Keputusan akhir tetap di tangan Anda.
             </p>
+          </section>
+
+          {/* Interactive Scenario Recalculation */}
+          <section className="kp-why-panel">
+            <h3 className="kp-why-panel__title">Simulasi skenario</h3>
+            <form className="kp-scenario-form" onSubmit={handleRecalculate}>
+              <Input
+                label="Stok tersedia (unit)"
+                type="number"
+                min={0}
+                value={stockInput}
+                onChange={(e) => setStockInput(e.target.value)}
+              />
+              <Input
+                label="Sisa hari kedaluwarsa"
+                type="number"
+                min={0}
+                value={expiryInput}
+                onChange={(e) => setExpiryInput(e.target.value)}
+              />
+              <Button
+                type="submit"
+                variant="secondary"
+                size="md"
+                fullWidth
+                disabled={recalculating}
+              >
+                {recalculating ? 'Menghitung ulang…' : 'Hitung ulang'}
+              </Button>
+            </form>
           </section>
 
           <section className="kp-why-panel">
             <h3 className="kp-why-panel__title">Kenapa disarankan?</h3>
             <ul className="kp-why-panel__list">
-              {bullets.map((bullet) => (
-                <li key={bullet}>
-                  <Check size={16} strokeWidth={2} />
-                  <span>{bullet}</span>
-                </li>
-              ))}
+              <li>
+                <Check size={16} strokeWidth={2} />
+                <span>
+                  Estimasi kenaikan laba{' '}
+                  {activeIncProfit >= 0 ? '+' : ''}
+                  {formatRupiahExact(activeIncProfit)} dibanding tanpa diskon.
+                </span>
+              </li>
+              <li>
+                <Check size={16} strokeWidth={2} />
+                <span>
+                  Stok {currentStock} unit dengan sisa waktu kedaluwarsa{' '}
+                  {currentExpiry} hari.
+                </span>
+              </li>
+              <li>
+                <Check size={16} strokeWidth={2} />
+                <span>
+                  Diskon dibatasi maks. {margin.maxSafeDiscountPct}% agar margin
+                  tetap ≥ 8%.
+                </span>
+              </li>
             </ul>
           </section>
         </aside>

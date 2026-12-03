@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -10,6 +10,7 @@ import {
   Tag,
   Upload,
 } from 'lucide-react';
+import { getCurrentUserEmail, signOutUser } from '../lib/supabase';
 import { Logo } from './Logo';
 import './AppShell.css';
 
@@ -37,6 +38,26 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const navigate = useNavigate();
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getCurrentUserEmail().then((email) => {
+      if (!cancelled) setUserEmail(email);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    await signOutUser();
+    navigate('/masuk');
+  };
+
+  const displayName = userEmail ? userEmail.split('@')[0] : 'Pak Jack';
+  const displayRole = userEmail ? 'Akun terhubung' : 'Pemilik toko';
+  const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
     <div className="kp-shell">
@@ -74,7 +95,7 @@ export function AppShell({
             className="kp-store-card__logout"
             title="Keluar ke halaman Masuk"
             aria-label="Keluar"
-            onClick={() => navigate('/masuk')}
+            onClick={handleLogout}
           >
             <LogOut size={18} strokeWidth={1.75} />
           </button>
@@ -109,10 +130,10 @@ export function AppShell({
             </button>
 
             <div className="kp-user">
-              <div className="kp-avatar">PJ</div>
+              <div className="kp-avatar">{initials}</div>
               <div>
-                <div className="kp-user__name">Pak Jack</div>
-                <div className="kp-user__role">Pemilik toko</div>
+                <div className="kp-user__name">{displayName}</div>
+                <div className="kp-user__role">{displayRole}</div>
               </div>
             </div>
           </div>

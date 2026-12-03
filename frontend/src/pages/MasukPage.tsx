@@ -5,17 +5,52 @@ import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { Logo } from '../components/Logo';
 import { StatusBadge } from '../components/StatusBadge';
+import { signInWithEmail, signOutUser, signUpWithEmail } from '../lib/supabase';
 import './MasukPage.css';
 
 export function MasukPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('pakjack@tokopakjack.id');
-  const [password, setPassword] = useState('••••••••••');
-  const [authNotice, setAuthNotice] = useState(false);
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [authMessage, setAuthMessage] = useState<{
+    type: 'error' | 'info';
+    text: string;
+  } | null>(null);
 
-  const handleLogin = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setAuthNotice(true);
+    setSubmitting(true);
+    setAuthMessage(null);
+
+    if (mode === 'login') {
+      const { error } = await signInWithEmail(email.trim(), password);
+      setSubmitting(false);
+      if (error) {
+        setAuthMessage({ type: 'error', text: error });
+        return;
+      }
+      navigate('/dasbor');
+      return;
+    }
+
+    const { error } = await signUpWithEmail(email.trim(), password);
+    setSubmitting(false);
+    if (error) {
+      setAuthMessage({ type: 'error', text: error });
+      return;
+    }
+    setAuthMessage({
+      type: 'info',
+      text: 'Akun berhasil dibuat. Cek email verifikasi jika diminta, lalu klik Masuk.',
+    });
+    setMode('login');
+  };
+
+  const handleEnterDemo = async () => {
+    await signOutUser();
+    navigate('/dasbor');
   };
 
   return (
@@ -59,21 +94,21 @@ export function MasukPage() {
 
               <div className="kp-reco-card__body">
                 <div>
-                  <div className="kp-reco-card__discount">Diskon 10%</div>
+                  <div className="kp-reco-card__discount">Diskon 9%</div>
                   <div className="kp-reco-card__timing">
                     Segera · kedaluwarsa 6 Des 2026
                   </div>
                 </div>
                 <div className="kp-reco-card__prices">
                   <div className="kp-reco-card__price-old">Rp 85.300</div>
-                  <div className="kp-reco-card__price-new">Rp 76.770</div>
+                  <div className="kp-reco-card__price-new">Rp 77.600</div>
                 </div>
               </div>
 
               <div className="kp-reco-card__reason">
                 <Sparkles size={16} strokeWidth={1.75} />
                 <span>
-                  Belum laku dalam 28 hari. Estimasi laba +Rp 2.1 jt dibanding tanpa diskon.
+                  Belum laku dalam 28 hari. Diskon dibatasi agar margin ≥ 8%.
                 </span>
               </div>
 
@@ -82,7 +117,7 @@ export function MasukPage() {
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={() => navigate('/dasbor')}
+                  onClick={handleEnterDemo}
                 >
                   Lihat detail
                 </Button>
@@ -90,7 +125,7 @@ export function MasukPage() {
                   type="button"
                   variant="primary"
                   size="sm"
-                  onClick={() => navigate('/dasbor')}
+                  onClick={handleEnterDemo}
                 >
                   Terapkan
                 </Button>
@@ -110,19 +145,21 @@ export function MasukPage() {
 
       <section className="kp-login__form-pane" aria-label="Form masuk">
         <div className="kp-login__form-box">
-          <h2 className="kp-login__heading">Masuk ke Kapanin</h2>
+          <h2 className="kp-login__heading">
+            {mode === 'login' ? 'Masuk ke Kapanin' : 'Daftar akun Kapanin'}
+          </h2>
           <p className="kp-login__subheading">
             Lihat produk yang perlu perhatian dan ambil keputusan diskon
             berbasis data.
           </p>
 
-          <form className="kp-login__form" onSubmit={handleLogin}>
+          <form className="kp-login__form" onSubmit={handleSubmit}>
             <Input
               label="Email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@toko.id"
+              placeholder="pakjack@tokopakjack.id"
               required
             />
 
@@ -132,28 +169,50 @@ export function MasukPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••"
+              minLength={6}
               required
             />
 
-            <div className="kp-login__forgot">
-              <button
-                type="button"
-                className="kp-link-btn"
-                onClick={() => setAuthNotice(true)}
-              >
-                Lupa kata sandi?
-              </button>
-            </div>
-
-            {authNotice && (
-              <div className="kp-login__notice" role="status">
-                Autentikasi Supabase Auth disiapkan di Day 2. Untuk sekarang,
-                gunakan tombol <strong>Coba dengan data demo</strong> di bawah.
+            {mode === 'login' && (
+              <div className="kp-login__forgot">
+                <button
+                  type="button"
+                  className="kp-link-btn"
+                  onClick={() =>
+                    setAuthMessage({
+                      type: 'info',
+                      text: 'Hubungi admin proyek untuk reset kata sandi Supabase, atau masuk lewat Mode Demo.',
+                    })
+                  }
+                >
+                  Lupa kata sandi?
+                </button>
               </div>
             )}
 
-            <Button type="submit" variant="primary" size="md" fullWidth>
-              Masuk
+            {authMessage && (
+              <div
+                className={`kp-login__notice ${
+                  authMessage.type === 'error' ? 'kp-login__notice--error' : ''
+                }`}
+                role="status"
+              >
+                {authMessage.text}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              fullWidth
+              disabled={submitting}
+            >
+              {submitting
+                ? 'Memproses…'
+                : mode === 'login'
+                  ? 'Masuk'
+                  : 'Daftar'}
             </Button>
           </form>
 
@@ -168,25 +227,28 @@ export function MasukPage() {
             variant="secondary"
             size="md"
             fullWidth
-            onClick={() => navigate('/dasbor')}
+            onClick={handleEnterDemo}
           >
             Coba dengan data demo
           </Button>
 
           <p className="kp-login__demo-note">
-            Mode demo memakai data simulasi sintetis Toko Pak Jack: 80
-            produk, snapshot 30 Sep 2026, tanpa perlu akun.
+            Mode demo memakai data sintetis Toko Pak Jack: 6.843 produk dan
+            209.929 transaksi, tanpa perlu akun.
           </p>
         </div>
 
         <p className="kp-login__signup">
-          Belum punya akun?{' '}
+          {mode === 'login' ? 'Belum punya akun? ' : 'Sudah punya akun? '}
           <button
             type="button"
             className="kp-link-btn"
-            onClick={() => navigate('/dasbor')}
+            onClick={() => {
+              setMode(mode === 'login' ? 'register' : 'login');
+              setAuthMessage(null);
+            }}
           >
-            Daftar sekarang
+            {mode === 'login' ? 'Daftar sekarang' : 'Masuk di sini'}
           </button>
         </p>
       </section>

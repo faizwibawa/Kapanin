@@ -263,6 +263,11 @@
   line-height: 18px;
 }
 
+.kp-login__notice--error {
+  background-color: var(--kp-status-diskon-bg);
+  color: var(--kp-status-diskon-fg);
+}
+
 .kp-login__divider {
   display: flex;
   align-items: center;
