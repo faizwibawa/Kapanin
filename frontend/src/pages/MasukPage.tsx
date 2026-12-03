@@ -108,7 +108,8 @@ export function MasukPage() {
               <div className="kp-reco-card__reason">
                 <Sparkles size={16} strokeWidth={1.75} />
                 <span>
-                  Belum laku dalam 28 hari. Diskon dibatasi agar margin ≥ 8%.
+                  Belum laku dalam 28 hari. Diskon dibatasi agar margin ≥ 5%
+                  dari harga normal.
                 </span>
               </div>
 
@@ -233,8 +234,8 @@ export function MasukPage() {
           </Button>
 
           <p className="kp-login__demo-note">
-            Mode demo memakai data sintetis Toko Pak Jack: 6.843 produk dan
-            209.929 transaksi, tanpa perlu akun.
+            Mode demo memakai data simulasi Toko Pak Jack: 80 produk, snapshot
+            30 Sep 2026, tanpa perlu akun.
           </p>
         </div>
 

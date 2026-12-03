@@ -178,8 +178,11 @@ export function deriveTiedCapital(item: ApiProductItem): number {
   return Math.max(0, item.stock_open * item.unit_cost);
 }
 
+// Same rule as `minimum_margin_on_list_price` in web/server.py.
+export const MIN_MARGIN_ON_LIST = 0.05;
+
 /**
- * Hitung batas maksimum diskon (%) agar margin tetap >= 8%.
+ * Hitung batas maksimum diskon (%) agar margin tetap >= 5% dari harga normal.
  */
 export function calculateMarginMetrics(
   price: number,
@@ -200,11 +203,10 @@ export function calculateMarginMetrics(
     };
   }
   const currentMarginPct = ((price - cost) / price) * 100;
-  const rawMaxDiscount = (1 - cost / (price * 0.92)) * 100;
-  const maxSafeDiscountPct = Math.max(0, Math.floor(rawMaxDiscount));
+  const maxSafeDiscountPct = Math.max(0, Math.floor((1 - MIN_MARGIN_ON_LIST - cost / price) * 100));
   const discountedPrice = Math.round(price * (1 - discountPct / 100));
   const marginAfterDiscountPct =
-    discountedPrice > 0 ? ((discountedPrice - cost) / discountedPrice) * 100 : 0;
+    discountedPrice > 0 ? ((discountedPrice - cost) / price) * 100 : 0;
 
   return {
     currentMarginPct,
