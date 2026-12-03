@@ -475,7 +475,7 @@ function ProductScenario({ id, date, returnTo }: { id?: string; date: string; re
               <div className="kp-margin-meter__caption">
                 Margin setelah diskon{' '}
                 {margin.marginAfterDiscountPct.toFixed(1).replace('.', ',')}% ·
-                batas minimum 8%
+                batas minimum 5% dari harga normal
               </div>
             </div>
 
@@ -564,7 +564,7 @@ function ProductScenario({ id, date, returnTo }: { id?: string; date: string; re
                 <Check size={16} strokeWidth={2} />
                 <span>
                   Diskon dibatasi maks. {margin.maxSafeDiscountPct}% agar margin
-                  tetap ≥ 8%.
+                  tetap ≥ 5% dari harga normal.
                 </span>
               </li>
             </ul>
