@@ -1,0 +1,235 @@
+/* Shared UI primitives matching Kapanin Figma Components */
+
+.kp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--kp-radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.kp-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.kp-btn--md {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.kp-btn--sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.kp-btn--full {
+  width: 100%;
+}
+
+.kp-btn--primary {
+  background-color: var(--kp-bg-brand);
+  border: 1px solid var(--kp-bg-brand);
+  color: var(--kp-text-on-brand);
+}
+
+.kp-btn--primary:hover:not(:disabled) {
+  background-color: var(--kp-bg-brand-hover);
+  border-color: var(--kp-bg-brand-hover);
+}
+
+.kp-btn--secondary {
+  background-color: var(--kp-bg-surface);
+  border: 1px solid var(--kp-border-strong);
+  color: var(--kp-text-primary);
+}
+
+.kp-btn--secondary:hover:not(:disabled) {
+  background-color: var(--kp-bg-subtle);
+}
+
+/* Input */
+.kp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.kp-field__label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--kp-text-primary);
+}
+
+.kp-field__input {
+  height: 44px;
+  width: 100%;
+  padding: 0 14px;
+  border-radius: var(--kp-radius-md);
+  border: 1px solid var(--kp-border-strong);
+  background-color: var(--kp-bg-surface);
+  color: var(--kp-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kp-field__input::placeholder {
+  color: var(--kp-text-tertiary);
+}
+
+.kp-field__input:focus {
+  border-color: var(--kp-border-brand);
+  border-width: 1.5px;
+  box-shadow: 0 0 0 4px var(--kp-bg-brand-subtle);
+}
+
+/* Status Badge */
+.kp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--kp-radius-full);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.kp-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--kp-radius-full);
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.kp-badge--diskon {
+  background-color: var(--kp-status-diskon-bg);
+  color: var(--kp-status-diskon-fg);
+}
+
+.kp-badge--pantau {
+  background-color: var(--kp-status-pantau-bg);
+  color: var(--kp-status-pantau-fg);
+}
+
+.kp-badge--normal {
+  background-color: var(--kp-status-normal-bg);
+  color: var(--kp-status-normal-fg);
+}
+
+/* Recommendation Card */
+.kp-reco-card {
+  background-color: var(--kp-bg-surface);
+  color: var(--kp-text-primary);
+  border: 1px solid var(--kp-border-default);
+  border-radius: var(--kp-radius-lg);
+  box-shadow: var(--kp-shadow-card);
+  padding: 18px 22px;
+}
+
+.kp-reco-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kp-reco-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.kp-reco-card__meta {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--kp-text-secondary);
+}
+
+.kp-reco-card__divider {
+  height: 1px;
+  background-color: var(--kp-border-default);
+  margin: 14px 0;
+}
+
+.kp-reco-card__body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kp-reco-card__discount {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  color: var(--kp-text-brand);
+}
+
+.kp-reco-card__timing {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--kp-text-secondary);
+}
+
+.kp-reco-card__prices {
+  text-align: right;
+}
+
+.kp-reco-card__price-old {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--kp-text-tertiary);
+  text-decoration: line-through;
+}
+
+.kp-reco-card__price-new {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.kp-reco-card__reason {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--kp-radius-md);
+  background-color: var(--kp-bg-subtle);
+  color: var(--kp-text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kp-reco-card__reason svg {
+  color: var(--kp-icon-brand);
+  flex-shrink: 0;
+}
+
+.kp-reco-card__actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

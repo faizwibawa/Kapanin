@@ -1,0 +1,58 @@
+:root {
+  /* Surfaces */
+  --kp-bg-canvas: #f7f9fa;
+  --kp-bg-surface: #ffffff;
+  --kp-bg-subtle: #f1f4f6;
+  --kp-bg-brand: #0f6b63;
+  --kp-bg-brand-hover: #0c5851;
+  --kp-bg-brand-subtle: #e8f4f2;
+  --kp-bg-accent: #e08a00;
+
+  /* Borders */
+  --kp-border-default: #dce1e6;
+  --kp-border-strong: #c4cbd3;
+  --kp-border-brand: #0f7a6e;
+
+  /* Text */
+  --kp-text-primary: #151b22;
+  --kp-text-secondary: #4e5966;
+  --kp-text-tertiary: #9aa4af;
+  --kp-text-brand: #0f6b63;
+  --kp-text-on-brand: #ffffff;
+
+  /* Icons */
+  --kp-icon-default: #6b7682;
+  --kp-icon-brand: #0f6b63;
+
+  /* Status */
+  --kp-status-diskon-bg: #fdedeb;
+  --kp-status-diskon-fg: #c2410c;
+  --kp-status-pantau-bg: #fff6e5;
+  --kp-status-pantau-fg: #8f5200;
+  --kp-status-normal-bg: #e8f5ec;
+  --kp-status-normal-fg: #17602d;
+  --kp-status-info-bg: #eaf0fb;
+  --kp-status-info-fg: #1e4f9c;
+
+  /* Charts */
+  --kp-chart-actual: #0f7a6e;
+  --kp-chart-forecast: #e08a00;
+  --kp-chart-forecast-subtle: #fde7bf;
+  --kp-chart-forecast-zone: #fff6e5;
+  --kp-chart-grid: #e6eaee;
+
+  /* Radius */
+  --kp-radius-md: 8px;
+  --kp-radius-lg: 12px;
+  --kp-radius-full: 999px;
+
+  /* Elevation */
+  --kp-shadow-card: 0px 1px 3px 0px rgba(20, 28, 33, 0.06),
+    0px 4px 12px 0px rgba(20, 28, 33, 0.04);
+  --kp-shadow-tab: 0px 1px 1.5px 0px rgba(20, 28, 33, 0.06),
+    0px 4px 6px 0px rgba(20, 28, 33, 0.04);
+
+  /* Typography */
+  --kp-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
+}
