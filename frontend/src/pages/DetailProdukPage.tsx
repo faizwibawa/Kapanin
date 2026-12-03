@@ -161,7 +161,7 @@ export function DetailProdukPage() {
   const chartData = (recommend?.options ?? []).map((opt) => ({
     label: `${opt.discount_pct}%`,
     discount_pct: opt.discount_pct,
-    predicted_units: Number(opt.predicted_units.toFixed(2)),
+    predicted_units: Math.round(opt.predicted_units),
     expected_profit: opt.expected_profit,
     feasible: opt.feasible,
     isRecommended: opt.discount_pct === activeDiscount,
@@ -204,10 +204,16 @@ export function DetailProdukPage() {
               <span className="kp-stat-tile__value">{currentExpiry} hari</span>
             </div>
             <div className="kp-stat-tile">
-              <span className="kp-stat-tile__label">Tambah laba (est.)</span>
+              <span className="kp-stat-tile__label">Estimasi laba</span>
               <span className="kp-stat-tile__value">
-                {activeIncProfit >= 0 ? '+' : ''}
-                {formatRupiahCompact(activeIncProfit)}
+                {formatRupiahExact(estimatedProfitAtDiscount)}
+              </span>
+              <span className="kp-stat-tile__sub">
+                {activeIncProfit > 0
+                  ? `+${formatRupiahCompact(activeIncProfit)} vs tanpa diskon`
+                  : activeIncProfit < 0
+                    ? `${formatRupiahCompact(activeIncProfit)} vs tanpa diskon`
+                    : 'sama dengan tanpa diskon'}
               </span>
             </div>
             <div className="kp-stat-tile">
@@ -317,7 +323,7 @@ export function DetailProdukPage() {
                     <span className="kp-option-row__pct">{opt.discount_pct}%</span>
                     <span className="kp-option-row__units">
                       {opt.feasible
-                        ? `${opt.predicted_units.toFixed(2)} unit diperkirakan terjual`
+                        ? `~${Math.round(opt.predicted_units)} unit diperkirakan terjual`
                         : 'Tidak memenuhi batas margin'}
                       {isRecommended && (
                         <span className="kp-option-row__tag">Rekomendasi</span>
