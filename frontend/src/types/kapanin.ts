@@ -59,3 +59,14 @@ export interface ApiRecommendResponse {
   source: string;
   real_store_validated: boolean;
 }
+
+export type ModelPeriod = 'day' | 'week' | 'month';
+
+export interface ApiModelPeriodResponse {
+  start: string;
+  end: string;
+  min_date: string;
+  max_date: string;
+  categories: string[];
+  items: (ApiProductItem & { promo_days: number })[];
+}

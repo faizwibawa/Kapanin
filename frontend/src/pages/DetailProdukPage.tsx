@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Calendar, Check, ChevronLeft, Sparkles } from 'lucide-react';
 import {
   Bar,
@@ -19,6 +19,7 @@ import {
   calculateMarginMetrics,
   deriveProductStatus,
   deriveTiedCapital,
+  fetchModelPeriod,
   fetchProducts,
   postRecommend,
 } from '../lib/api';
@@ -32,9 +33,17 @@ import type { ApiProductItem, ApiRecommendResponse } from '../types/kapanin';
 import './DetailProdukPage.css';
 
 export function DetailProdukPage() {
-  const navigate = useNavigate();
   const { id } = useParams();
+  const [params] = useSearchParams();
+  const date = params.get('date') ?? '';
+  const location = useLocation();
+  const returnTo: string = location.state?.returnTo ?? (date ? '/rekomendasi' : '/dasbor');
 
+  return <ProductScenario key={`${id}:${date}`} id={id} date={date} returnTo={returnTo} />;
+}
+
+function ProductScenario({ id, date, returnTo }: { id?: string; date: string; returnTo: string }) {
+  const navigate = useNavigate();
   const [product, setProduct] = useState<ApiProductItem | null>(null);
   const [recommend, setRecommend] = useState<ApiRecommendResponse | null>(null);
   const [stockInput, setStockInput] = useState('0');
@@ -43,45 +52,65 @@ export function DetailProdukPage() {
   const [selectedDiscount, setSelectedDiscount] = useState<number | null>(null);
   const [decision, setDecision] = useState<'none' | 'applied' | 'ignored'>('none');
 
+  const [loadError, setLoadError] = useState(false);
+  const [scenarioError, setScenarioError] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
-    fetchProducts().then(async (res) => {
+    const loadProduct = async () => {
+      const items = date
+        ? (await fetchModelPeriod('day', date)).items
+        : (await fetchProducts()).data.items;
       if (cancelled) return;
-      const found =
-        (id ? res.data.items.find((p) => p.product_id === id) : undefined) ??
-        res.data.items[0];
-      if (!found) return;
+      const found = id ? items.find((item) => item.product_id === id) : items[0];
+      if (!found) {
+        setLoadError(true);
+        return;
+      }
       setProduct(found);
       setStockInput(String(found.stock_open));
       setExpiryInput(String(found.days_to_expiry));
       setSelectedDiscount(null);
       setDecision('none');
 
-      const recRes = await postRecommend({
+      const response = await postRecommend({
         product_id: found.product_id,
         stock_open: found.stock_open,
         days_to_expiry: found.days_to_expiry,
+        date: date || undefined,
       });
-      if (!cancelled) setRecommend(recRes.data);
+      if (cancelled) return;
+      if (date && response.source === 'fallback') setScenarioError(true);
+      else setRecommend(response.data);
+    };
+
+    loadProduct().catch(() => {
+      if (!cancelled) setLoadError(true);
     });
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, date]);
 
   const handleRecalculate = async (e: FormEvent) => {
     e.preventDefault();
     if (!product) return;
     setRecalculating(true);
+    setScenarioError(false);
     const stockVal = Math.max(0, Number(stockInput) || 0);
     const expiryVal = Math.max(0, Number(expiryInput) || 0);
     const recRes = await postRecommend({
       product_id: product.product_id,
       stock_open: stockVal,
       days_to_expiry: expiryVal,
+      date: date || undefined,
     });
-    setRecommend(recRes.data);
     setRecalculating(false);
+    if (date && recRes.source === 'fallback') {
+      setScenarioError(true);
+      return;
+    }
+    setRecommend(recRes.data);
     setSelectedDiscount(null);
     setDecision('none');
   };
@@ -89,11 +118,19 @@ export function DetailProdukPage() {
   if (!product) {
     return (
       <AppShell title="Detail Produk">
-        <div className="kp-detail-loading">Memuat detail produk dari /api…</div>
+        <div className="kp-detail-loading" role={loadError ? 'alert' : 'status'}>
+          {loadError ? (
+            <>
+              <p>{date ? 'Detail produk untuk tanggal ini tidak tersedia.' : 'Produk tidak ditemukan.'}</p>
+              <Button onClick={() => navigate(returnTo)}>Kembali</Button>
+            </>
+          ) : 'Memuat detail produk…'}
+        </div>
       </AppShell>
     );
   }
 
+  const scenarioLoading = !recommend && !scenarioError;
   const recommendedDiscount =
     recommend?.recommended_discount_pct ?? product.recommended_discount_pct;
   const activeDiscount = selectedDiscount ?? recommendedDiscount;
@@ -168,14 +205,14 @@ export function DetailProdukPage() {
   }));
 
   return (
-    <AppShell title="Detail Produk">
+    <AppShell title="Detail Produk" asOfDateLabel={`Data per ${formatIsoDateId(product.date)}`}>
       <button
         type="button"
         className="kp-back-link"
-        onClick={() => navigate('/dasbor')}
+        onClick={() => navigate(returnTo)}
       >
         <ChevronLeft size={16} strokeWidth={1.75} />
-        <span>Kembali ke Dasbor</span>
+        <span>{date ? 'Kembali ke Rekomendasi' : 'Kembali ke Dasbor'}</span>
       </button>
 
       <div className="kp-detail-header">
@@ -497,10 +534,11 @@ export function DetailProdukPage() {
                 variant="secondary"
                 size="md"
                 fullWidth
-                disabled={recalculating}
+                disabled={scenarioLoading || recalculating}
               >
                 {recalculating ? 'Menghitung ulang…' : 'Hitung ulang'}
               </Button>
+              {scenarioError && <p role="alert">Simulasi gagal dihitung. Coba lagi.</p>}
             </form>
           </section>
 
