@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.5, pytest-8.3.4, pluggy-1.5.0 -- /opt/anaconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/nastakhoirunas/Documents/Coding/senior-project/Kapanin
+plugins: anyio-4.7.0
+collecting ... collected 36 items
+
+software-testing/tests/test_modul11.py::test_formal_case[TC-001] PASSED  [  2%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-002] PASSED  [  5%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-003] PASSED  [  8%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-004] PASSED  [ 11%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-005] PASSED  [ 13%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-006] PASSED  [ 16%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-007] PASSED  [ 19%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-008] PASSED  [ 22%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-009] PASSED  [ 25%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-010] PASSED  [ 27%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-011] PASSED  [ 30%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-012] PASSED  [ 33%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-013] PASSED  [ 36%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-014] PASSED  [ 38%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-015] PASSED  [ 41%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-016] PASSED  [ 44%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-017] PASSED  [ 47%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-018] PASSED  [ 50%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-019] PASSED  [ 52%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-020] PASSED  [ 55%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-021] PASSED  [ 58%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-022] PASSED  [ 61%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-023] PASSED  [ 63%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-024] PASSED  [ 66%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-025] PASSED  [ 69%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-026] PASSED  [ 72%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-027] PASSED  [ 75%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-028] PASSED  [ 77%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-029] PASSED  [ 80%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-030] PASSED  [ 83%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-031] PASSED  [ 86%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-032] PASSED  [ 88%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-033] PASSED  [ 91%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-034] PASSED  [ 94%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-035] PASSED  [ 97%]
+software-testing/tests/test_modul11.py::test_formal_case[TC-036] PASSED  [100%]
+
+- generated xml file: /Users/nastakhoirunas/Documents/Coding/senior-project/Kapanin/software-testing/reports/formal-run-001.xml -
+============================= 36 passed in 12.35s ==============================

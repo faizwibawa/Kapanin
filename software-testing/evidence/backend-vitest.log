@@ -1,0 +1,42 @@
+
+> kapanin-backend@0.1.0 test
+> vitest run --run
+
+
+ RUN  v2.1.9 /Users/nastakhoirunas/Documents/Coding/senior-project/Kapanin/backend
+
+ ✓ src/db/schema.test.ts (22 tests) 9ms
+stderr | src/db/rls.policy.test.ts > Property 1 — owner isolation: RLS configuration (sub-task 5.1, option b) > documents the strategy and confirms the live project is set up
+[rls.policy.test] no live Supabase project configured (.env missing or placeholder values) — skipping
+
+ ✓ src/db/rls.policy.test.ts (5 tests) 2ms
+ ✓ src/config/env.test.ts (17 tests) 6ms
+stderr | src/routes/products.crossowner.integration.test.ts > cross-owner isolation: B cannot see A's product (sub-task 8.2) > B's list excludes A's product and B's get-by-id for it is 404
+[products.crossowner.integration.test] no live Supabase project configured (.env missing or placeholder values) — skipping
+
+ ✓ src/routes/products.crossowner.integration.test.ts (1 test) 3ms
+stderr | src/routes/products.integration.test.ts > integration anchor: signup -> JWT -> POST /products -> GET /products (sub-task 8.1) > round-trips a product through the live backend using a real user JWT
+[products.integration.test] no live Supabase project configured (.env missing or placeholder values) — skipping
+
+ ✓ src/routes/products.integration.test.ts (1 test) 2ms
+ ✓ src/services/fkOwnerIntegrity.test.ts (4 tests) 20ms
+ ✓ src/middleware/auth.test.ts (9 tests) 114ms
+stderr | src/db/profile.trigger.test.ts > profile auto-creation on signup (sub-task 5.2) > creates a 1:1 profiles row with matching id when an auth user is inserted
+[profile.trigger.test] no live Supabase project configured — skipping
+
+ ✓ src/db/profile.trigger.test.ts (1 test) 2ms
+ ✓ src/routes/products.test.ts (19 tests) 287ms
+ ✓ src/routes/stockSalesDiscounts.test.ts (20 tests) 289ms
+ ✓ src/services/products.ownerstamp.test.ts (2 tests) 30ms
+ ✓ src/routes/constraintHonouring.test.ts (4 tests) 708ms
+ ✓ src/services/products.roundtrip.test.ts (1 test) 34ms
+ ✓ src/routes/health.test.ts (3 tests) 30ms
+ ✓ src/routes/demo.test.ts (4 tests) 90ms
+ ✓ src/routes/analytics.test.ts (2 tests) 106ms
+ ✓ src/middleware/auth.gate.test.ts (2 tests) 427ms
+
+ Test Files  17 passed (17)
+      Tests  117 passed (117)
+   Start at  08:36:20
+   Duration  1.66s (transform 362ms, setup 0ms, collect 4.01s, tests 2.16s, environment 2ms, prepare 1.42s)
+

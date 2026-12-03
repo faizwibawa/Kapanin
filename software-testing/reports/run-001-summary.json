@@ -1,0 +1,14 @@
+{
+  "run_id": "RUN-001",
+  "planned": 36,
+  "executed": 36,
+  "passed": 36,
+  "failed": 0,
+  "blocked": 0,
+  "skipped": 0,
+  "not_executed": 0,
+  "start_utc": "2026-11-28T01:35:28.083870+00:00",
+  "end_utc": "2026-11-28T01:35:39.892738+00:00",
+  "exposure_minutes": 0.19681446666666666,
+  "normalized_exposure": 0.013120964444444444
+}

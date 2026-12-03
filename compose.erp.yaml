@@ -1,0 +1,39 @@
+services:
+  proxy:
+    ports: !override
+      - "127.0.0.1:${KAPANIN_HTTP_PORT:-8098}:80"
+  app:
+    environment:
+      KAPANIN_ERP: "1"
+  erp:
+    build:
+      context: backend
+      dockerfile: erp/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://demo:${ERP_DB_PASSWORD:?set ERP_DB_PASSWORD}@inventory/demo
+      ERP_OWNER_ID: 00000000-0000-4000-8000-000000000008
+      ERP_AS_OF_DATE: "2026-10-01"
+    restart: unless-stopped
+    depends_on:
+      inventory:
+        condition: service_healthy
+  inventory:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_DB: demo
+      POSTGRES_PASSWORD: ${ERP_DB_PASSWORD}
+    volumes:
+      - inventory:/var/lib/postgresql/data
+      - ./deploy/erp/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+      - ./backend/supabase/migrations:/schema:ro
+      - ./deploy/erp/seed.sql:/seed.sql:ro
+      - ./data/store_1:/seed:ro
+    healthcheck:
+      test: ["CMD","pg_isready","-h","127.0.0.1","-U","demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+volumes:
+  inventory:

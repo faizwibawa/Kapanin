@@ -1,0 +1,50 @@
+category,week_start,predicted_units,method,forecast_as_of,use_status
+Air Mineral,2026-09-28,16.75,mean_12,2026-09-27,baseline_demo_only
+Beras,2026-09-28,15.916666666666666,mean_12,2026-09-27,baseline_demo_only
+Bihun,2026-09-28,14.916666666666666,mean_12,2026-09-27,baseline_demo_only
+Biskuit,2026-09-28,13.583333333333334,mean_12,2026-09-27,baseline_demo_only
+Buah Kering,2026-09-28,18.5,mean_12,2026-09-27,baseline_demo_only
+Buah-Buahan,2026-09-28,0.0,mean_12,2026-09-27,baseline_demo_only
+Cokelat,2026-09-28,14.916666666666666,mean_12,2026-09-27,baseline_demo_only
+Daging Segar,2026-09-28,0.0,mean_12,2026-09-27,baseline_demo_only
+Garam,2026-09-28,12.333333333333334,mean_12,2026-09-27,baseline_demo_only
+Gula,2026-09-28,13.166666666666666,mean_12,2026-09-27,baseline_demo_only
+Gulali,2026-09-28,10.916666666666666,mean_12,2026-09-27,baseline_demo_only
+Ice Cream,2026-09-28,7.416666666666667,mean_12,2026-09-27,baseline_demo_only
+Jus Kemasan,2026-09-28,12.166666666666666,mean_12,2026-09-27,baseline_demo_only
+Kacang,2026-09-28,13.5,mean_12,2026-09-27,baseline_demo_only
+Kaldu Jamur,2026-09-28,8.583333333333334,mean_12,2026-09-27,baseline_demo_only
+Kecap,2026-09-28,18.833333333333332,mean_12,2026-09-27,baseline_demo_only
+Keju,2026-09-28,15.5,mean_12,2026-09-27,baseline_demo_only
+Kentang Goreng,2026-09-28,8.416666666666666,mean_12,2026-09-27,baseline_demo_only
+Keripik,2026-09-28,11.5,mean_12,2026-09-27,baseline_demo_only
+Kopi Bubuk,2026-09-28,15.083333333333334,mean_12,2026-09-27,baseline_demo_only
+Kopi Kemasan,2026-09-28,11.75,mean_12,2026-09-27,baseline_demo_only
+Kornet,2026-09-28,11.333333333333334,mean_12,2026-09-27,baseline_demo_only
+Krim,2026-09-28,11.5,mean_12,2026-09-27,baseline_demo_only
+Kuaci,2026-09-28,10.25,mean_12,2026-09-27,baseline_demo_only
+Makaroni,2026-09-28,14.416666666666666,mean_12,2026-09-27,baseline_demo_only
+Marshmallow,2026-09-28,11.416666666666666,mean_12,2026-09-27,baseline_demo_only
+Mayones,2026-09-28,14.5,mean_12,2026-09-27,baseline_demo_only
+Mentega,2026-09-28,11.25,mean_12,2026-09-27,baseline_demo_only
+Mie Instan,2026-09-28,14.0,mean_12,2026-09-27,baseline_demo_only
+Minuman Isotonik,2026-09-28,12.75,mean_12,2026-09-27,baseline_demo_only
+Minyak Goreng,2026-09-28,13.583333333333334,mean_12,2026-09-27,baseline_demo_only
+Nugget,2026-09-28,6.916666666666667,mean_12,2026-09-27,baseline_demo_only
+Pasta,2026-09-28,16.833333333333332,mean_12,2026-09-27,baseline_demo_only
+Penyedap Rasa,2026-09-28,8.75,mean_12,2026-09-27,baseline_demo_only
+Permen,2026-09-28,13.333333333333334,mean_12,2026-09-27,baseline_demo_only
+Roti,2026-09-28,0.0,mean_12,2026-09-27,baseline_demo_only
+Saos,2026-09-28,15.833333333333334,mean_12,2026-09-27,baseline_demo_only
+Sarden Kaleng,2026-09-28,11.166666666666666,mean_12,2026-09-27,baseline_demo_only
+Sayur-Sayuran,2026-09-28,0.0,mean_12,2026-09-27,baseline_demo_only
+Seafood Segar,2026-09-28,0.0,mean_12,2026-09-27,baseline_demo_only
+Selai,2026-09-28,13.75,mean_12,2026-09-27,baseline_demo_only
+Sereal,2026-09-28,11.583333333333334,mean_12,2026-09-27,baseline_demo_only
+Sirup,2026-09-28,11.166666666666666,mean_12,2026-09-27,baseline_demo_only
+Soda,2026-09-28,9.75,mean_12,2026-09-27,baseline_demo_only
+Susu Bubuk,2026-09-28,11.416666666666666,mean_12,2026-09-27,baseline_demo_only
+Susu Kemasan,2026-09-28,15.583333333333334,mean_12,2026-09-27,baseline_demo_only
+Teh,2026-09-28,16.5,mean_12,2026-09-27,baseline_demo_only
+Telur,2026-09-28,15.666666666666666,mean_12,2026-09-27,baseline_demo_only
+Yogurt,2026-09-28,10.0,mean_12,2026-09-27,baseline_demo_only

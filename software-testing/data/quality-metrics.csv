@@ -1,0 +1,9 @@
+Characteristic,Metric,Value,Unit,Numerator,Denominator,Evidence,Limitation
+Functional Suitability,Cakupan operasi lokal,100,%,8,8,data/test-results.csv,Tidak mencakup operasi toko nyata
+Functional Suitability,Tingkat lulus formal,100,%,36,36,data/test-results.csv,Ruang lingkup website simulasi
+Reliability,Kegagalan software formal,0,kasus,0,36,data/failure-data.csv,"Paparan hanya 0,196814 menit"
+Reliability,Paparan formal,0.196814,menit,,,reports/run-001-summary.json,Terlalu singkat untuk demonstrasi FIO
+Performance Efficiency,P95 Halaman utama,0.367,ms,,30,data/performance-results.csv,Request lokal sekuensial
+Performance Efficiency,P95 Ringkasan API,0.352,ms,,30,data/performance-results.csv,Request lokal sekuensial
+Performance Efficiency,P95 Daftar produk API,0.693,ms,,30,data/performance-results.csv,Request lokal sekuensial
+Performance Efficiency,P95 Inferensi rekomendasi API,29.451,ms,,30,data/performance-results.csv,Request lokal sekuensial

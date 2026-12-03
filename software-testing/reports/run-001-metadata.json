@@ -1,0 +1,7 @@
+{
+  "run_id": "RUN-001",
+  "git_commit": "ee6cb9b4208abd6ac7f494cd65acf931d6e8eaef",
+  "working_tree_clean": false,
+  "working_tree_status": "M .gitignore\n M README.md\n M docs/model-training-plan.md\n M notebooks/main.ipynb\n?? environment.yml\n?? outputs/\n?? software-testing/\n?? web/",
+  "environment": "macOS 26.2; Python 3.13.5; Brave headless; local ThreadingHTTPServer"
+}

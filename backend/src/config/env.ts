@@ -20,6 +20,7 @@ export type NodeEnv = (typeof NODE_ENVS)[number];
  */
 export interface AppConfig {
   readonly port: number;
+  readonly databaseUrl?: string;
   readonly supabaseUrl: string;
   readonly supabaseSecretKey: string;
   readonly supabaseJwksUrl: string;
@@ -171,6 +172,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
 
   const config: AppConfig = {
     port: parsePort(env),
+    ...(env.DATABASE_URL ? { databaseUrl: env.DATABASE_URL } : {}),
     supabaseUrl: supabaseUrl.toString().replace(/\/+$/, ''),
     supabaseSecretKey,
     supabaseJwksUrl,

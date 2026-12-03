@@ -1,0 +1,10 @@
+*
+!package*.json
+!tsconfig.json
+!src/
+!src/**
+!erp/
+!erp/server.mjs
+!erp/router.mjs
+!erp/router.d.mts
+!erp/pos.mjs
