@@ -161,7 +161,7 @@ export function DetailProdukPage() {
   const chartData = (recommend?.options ?? []).map((opt) => ({
     label: `${opt.discount_pct}%`,
     discount_pct: opt.discount_pct,
-    predicted_units: Math.round(opt.predicted_units),
+    predicted_units: Number(opt.predicted_units.toFixed(2)),
     expected_profit: opt.expected_profit,
     feasible: opt.feasible,
     isRecommended: opt.discount_pct === activeDiscount,
@@ -323,7 +323,7 @@ export function DetailProdukPage() {
                     <span className="kp-option-row__pct">{opt.discount_pct}%</span>
                     <span className="kp-option-row__units">
                       {opt.feasible
-                        ? `~${Math.round(opt.predicted_units)} unit diperkirakan terjual`
+                        ? `${Math.round(opt.predicted_units)} unit diperkirakan terjual`
                         : 'Tidak memenuhi batas margin'}
                       {isRecommended && (
                         <span className="kp-option-row__tag">Rekomendasi</span>
