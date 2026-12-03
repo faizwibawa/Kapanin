@@ -1,3 +1,4 @@
+import { createErpRouter } from '../erp/router.mjs';
 import express, { type Express, type RequestHandler } from 'express';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createHealthRouter } from './routes/health.js';
@@ -13,7 +14,7 @@ import { createProductService } from './services/products.js';
 import { createStockService } from './services/stock.js';
 import { createSaleService } from './services/sales.js';
 import { createDiscountService } from './services/discounts.js';
-import { createAnalyticsService } from './services/analytics.js';
+import { calculateStockPriorities, createAnalyticsService } from './services/analytics.js';
 import { createSupabaseClient } from './config/supabase.js';
 import type { AppConfig } from './config/env.js';
 
@@ -141,6 +142,9 @@ export function createApp(config?: AppConfig, overrides?: AppOverrides): Express
       keySet,
     });
     app.use(createMeRouter(requireAuth));
+    if (config?.databaseUrl) {
+      app.use('/erp', requireAuth, createErpRouter(config.databaseUrl, calculateStockPriorities));
+    }
 
     // The data routes also need a Supabase client. Prefer an injected fake
     // (tests); otherwise build the real client from config. The products

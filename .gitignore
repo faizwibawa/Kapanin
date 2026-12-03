@@ -27,3 +27,8 @@ pnpm-debug.log*
 Thumbs.db
 .idea/
 *.swp
+
+# Python and local ERP configuration
+__pycache__/
+*.py[cod]
+/.local/

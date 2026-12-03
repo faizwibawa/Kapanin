@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kapanin · Persediaan toko</title>
+    <link rel="stylesheet" href="/erp.css" />
+    <script defer src="/erp.js"></script>
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="/erp">kapanin<span>.</span></a>
+      <nav aria-label="Menu toko">
+        <a href="/erp">Ringkasan toko</a>
+        <a href="/erp/kasir">Kasir</a>
+        <a href="/erp/transaksi">Riwayat transaksi</a>
+        <a href="/erp/barang">Barang &amp; stok</a>
+        <a href="/erp/promosi">Rencana promosi</a>
+        <a href="/erp/model">Cara kerja model</a>
+      </nav>
+    </aside>
+    <main>
+      <header>Toko 01 / Persediaan</header>
+      <section data-page="ringkasan" hidden>
+        <div class="overview-heading">
+          <div>
+            <h1>Ringkasan toko</h1>
+            <p id="summary">Memuat persediaan…</p>
+          </div>
+          <a class="overview-link" href="/erp/promosi"
+            >Lihat prioritas promosi</a
+          >
+        </div>
+        <p class="date"></p>
+        <section class="model-overview" aria-labelledby="model-heading">
+          <div class="overview-heading">
+            <div>
+              <h2 id="model-heading">Analisis diskon</h2>
+              <p class="muted">
+                Eksperimen dengan data sintetis. Dampak pada toko nyata belum
+                diuji.
+              </p>
+            </div>
+            <div class="model-section-links">
+              <p class="muted" id="model-date"></p>
+              <a href="/erp/model">Cara kerja model</a>
+            </div>
+          </div>
+          <div class="filters analysis-filters">
+            <label
+              >Periode<select id="model-period">
+                <option value="day">Hari</option>
+                <option value="week">Minggu</option>
+                <option value="month">Bulan</option>
+              </select></label
+            >
+            <label
+              >Tanggal acuan<input id="model-anchor" type="date" required
+            /></label>
+            <label
+              >Kategori<select id="model-category">
+                <option value="">Semua kategori</option>
+              </select></label
+            >
+          </div>
+          <p id="model-status" role="status">Memuat hasil simulasi…</p>
+          <button id="model-retry" hidden>Muat ulang analisis</button>
+          <div id="model-metrics"></div>
+          <div class="analysis-grid">
+            <section aria-labelledby="distribution-heading">
+              <h3 id="distribution-heading">Besaran diskon terpilih</h3>
+              <div id="model-distribution" class="analysis-chart"></div>
+            </section>
+            <section aria-labelledby="policy-heading">
+              <h3 id="policy-heading">Laba menurut strategi</h3>
+              <p class="muted">
+                Rata-rata estimasi model per produk per hari, termasuk biaya
+                stok tersisa.
+              </p>
+              <div id="model-policy" class="analysis-chart"></div>
+            </section>
+          </div>
+          <details class="model-formula" id="analysis-breakdown">
+            <summary>Rincian per minggu dan kategori</summary>
+            <div class="model-method-grid">
+              <section>
+                <h3>Tren mingguan</h3>
+                <div id="weekly-breakdown"></div>
+              </section>
+              <section>
+                <h3>Per kategori</h3>
+                <div id="category-breakdown"></div>
+              </section>
+            </div>
+            <p class="muted">
+              Angka rupiah menunjukkan estimasi selisih laba rata-rata per
+              produk per hari dibanding harga normal.
+            </p>
+          </details>
+        </section>
+        <section
+          class="model-products"
+          aria-labelledby="model-products-heading"
+        >
+          <h2 id="model-products-heading">Simulasi per produk</h2>
+          <p id="model-ranking-note" class="muted"></p>
+          <div class="filters">
+            <input
+              type="search"
+              id="model-search"
+              placeholder="Cari produk atau SKU"
+              aria-label="Cari produk simulasi"
+            />
+          </div>
+          <div id="model-products" class="simulation-list"></div>
+          <div class="overview-pagination">
+            <span id="model-count"></span
+            ><button id="model-more" hidden>Tampilkan lebih banyak</button>
+          </div>
+        </section>
+      </section>
+      <section data-page="promosi" hidden>
+        <div class="heading">
+          <h1 id="promo-heading">Rekomendasi promosi</h1>
+          <label
+            >Tanggal rencana promo<input
+              id="plan-date"
+              type="date"
+              required
+              disabled
+          /></label>
+        </div>
+        <div class="filters">
+          <label
+            >Kategori barang<select id="promo-category" disabled>
+              <option value="">Semua kategori</option>
+            </select></label
+          >
+        </div>
+        <p id="period" class="muted"></p>
+        <div id="priorities" aria-live="polite">Memuat rekomendasi…</div>
+        <p class="muted">
+          Keyakinan menunjukkan kekuatan sinyal stok dan penjualan historis.
+          Persentase keberhasilan promosi belum diukur.
+        </p>
+        <section
+          class="model-method"
+          aria-labelledby="promo-opportunity-heading"
+        >
+          <div class="overview-heading">
+            <div>
+              <h2 id="promo-opportunity-heading">Peluang diskon</h2>
+              <p class="muted">
+                Skenario satu hari dengan stok dan harga toko saat ini. Kapanin
+                membandingkan hingga tujuh tanggal dari tanggal rencana.
+              </p>
+            </div>
+            <button id="promo-recalculate" type="button">
+              Hitung ulang peluang
+            </button>
+          </div>
+          <div id="promo-opportunities" aria-live="polite">
+            Memuat inventori…
+          </div>
+        </section>
+      </section>
+      <section data-page="barang" hidden>
+        <div class="heading">
+          <h2>Barang &amp; stok</h2>
+          <button class="primary" id="add">Tambah barang</button>
+        </div>
+        <div class="filters">
+          <input
+            type="search"
+            id="search"
+            placeholder="Cari nama atau SKU"
+            aria-label="Cari nama atau SKU"
+          /><select id="category" aria-label="Kategori">
+            <option value="">Semua kategori</option></select
+          ><select id="availability" aria-label="Status barang">
+            <option value="active">Aktif</option>
+            <option value="available">Ada stok</option>
+            <option value="empty">Stok habis</option>
+            <option value="archived">Arsip</option>
+          </select>
+        </div>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Barang / SKU</th>
+                <th>Kategori</th>
+                <th>Harga jual</th>
+                <th>Stok</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <footer>
+          <span id="count"></span>
+          <div>
+            <button id="prev">Sebelumnya</button>
+            <button id="next">Berikutnya</button>
+          </div>
+        </footer>
+      </section>
+      <section data-page="kasir" hidden>
+        <h2>Kasir</h2>
+        <div class="pos-grid">
+          <div>
+            <label
+              >Cari barang untuk dijual<input
+                type="search"
+                id="pos-search"
+                placeholder="Nama barang atau SKU"
+            /></label>
+            <ul class="pos-list" id="pos-results"></ul>
+          </div>
+          <div>
+            <h3>Keranjang</h3>
+            <ul class="pos-list" id="pos-cart"></ul>
+            <p>
+              <strong>Total <span id="pos-total">Rp0</span></strong>
+            </p>
+            <form id="pos-payment">
+              <label
+                >Tunai diterima (Rp)<input
+                  id="pos-cash"
+                  type="number"
+                  min="0"
+                  max="100000000000"
+                  step="1"
+                  required
+              /></label>
+              <button class="primary">Selesaikan pembayaran</button>
+            </form>
+            <p id="pos-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section data-page="transaksi" hidden>
+        <h2>Riwayat transaksi kasir</h2>
+        <div class="filters">
+          <label
+            >Tanggal transaksi<input id="receipt-day" type="date" required
+          /></label>
+          <button id="view-receipts">Lihat transaksi</button>
+        </div>
+        <div id="receipt-results" aria-live="polite"></div>
+      </section>
+      <section data-page="model" hidden aria-labelledby="explain-model-title">
+        <h1 id="explain-model-title">Cara kerja model</h1>
+        <p class="model-intro">
+          Kapanin membandingkan estimasi unit terjual dan laba pada harga normal
+          serta tiga opsi diskon.
+        </p>
+        <div class="model-guide">
+          <ol class="model-steps">
+            <li>
+              <strong>Baca kondisi produk</strong>
+              <p>
+                Model memakai kategori, harga, modal, musim, kalender, sinyal
+                penjualan historis, stok tersedia, dan hari menuju kedaluwarsa.
+              </p>
+            </li>
+            <li>
+              <strong>Perkirakan penjualan</strong>
+              <p>
+                T-Learner memakai empat model prediksi, masing-masing untuk
+                harga normal, diskon 5%, 10%, dan 15%. Estimasi unit terjual
+                dibatasi oleh stok tersedia.
+              </p>
+            </li>
+            <li>
+              <strong>Periksa margin</strong>
+              <p>
+                Setiap opsi harus menyisakan margin minimum per unit. Opsi yang
+                melanggar batas tetap ditampilkan agar alasannya bisa dilihat.
+              </p>
+            </li>
+            <li>
+              <strong>Pilih hasil terbaik</strong>
+              <p>
+                Kapanin memilih estimasi laba tertinggi dari opsi yang memenuhi
+                margin. Untuk rentang tanggal, Ringkasan menyorot hari dengan
+                perbaikan terbesar dibanding harga normal pada hari yang sama.
+              </p>
+            </li>
+          </ol>
+          <section class="model-workbench" aria-labelledby="walkthrough-title">
+            <h2 id="walkthrough-title">Coba dengan satu produk</h2>
+            <p id="model-example-context" class="muted"></p>
+            <form id="model-example">
+              <label
+                >Produk<select id="example-product" disabled></select
+              ></label>
+              <div class="model-example-inputs">
+                <label
+                  >Stok tersedia<input
+                    id="example-stock"
+                    type="number"
+                    min="0"
+                    max="10000"
+                    step="1"
+                    required
+                    disabled
+                /></label>
+                <label
+                  >Hari menuju kedaluwarsa<input
+                    id="example-expiry"
+                    type="number"
+                    min="0"
+                    max="365"
+                    step="1"
+                    required
+                    disabled
+                /></label>
+              </div>
+            </form>
+            <p id="example-meta" class="muted"></p>
+            <div id="example-result" role="status"></div>
+            <button id="example-retry" type="button" hidden>
+              Muat ulang contoh
+            </button>
+          </section>
+        </div>
+        <section class="model-method" aria-labelledby="model-method-title">
+          <h2 id="model-method-title">Dari eksperimen ke rekomendasi</h2>
+          <div class="model-method-grid">
+            <article>
+              <h3>Data dan pelatihan</h3>
+              <p id="model-training-data" class="muted" aria-live="polite">
+                Memuat ringkasan eksperimen…
+              </p>
+              <p>
+                Simulator mengacak besaran diskon di antara opsi yang memenuhi
+                batas margin. Empat
+                <em>HistGradientBoostingRegressor</em> mempelajari jumlah unit
+                terjual dari kelompok diskonnya masing-masing.
+              </p>
+              <p id="model-training-dates" class="muted"></p>
+            </article>
+            <article>
+              <h3>Evaluasi kebijakan</h3>
+              <p>
+                Pengujian membandingkan T-Learner dengan harga normal dan aturan
+                kedaluwarsa. Estimasi IPS menyesuaikan hasil dengan peluang
+                setiap diskon dipilih dalam eksperimen.
+              </p>
+              <p id="model-training-results" aria-live="polite"></p>
+            </article>
+          </div>
+          <details class="model-formula">
+            <summary>Cara menghitung estimasi laba</summary>
+            <p>
+              <strong>Margin penjualan</strong> = estimasi unit terjual × (harga
+              setelah diskon − modal per unit).
+            </p>
+            <p>
+              <strong>Biaya stok tersisa</strong> = estimasi unit tersisa ×
+              modal per unit × bobot kedaluwarsa. Bobotnya 100% untuk 0–1 hari,
+              60% untuk 2–3 hari, 20% untuk 4–7 hari, dan 0% setelah itu.
+            </p>
+            <p>
+              <strong>Estimasi laba</strong> = margin penjualan dikurangi biaya
+              stok tersisa.
+            </p>
+          </details>
+          <p class="muted">
+            Dampak diskon di toko nyata masih perlu diuji. Gunakan rekomendasi
+            sebagai bahan pertimbangan sebelum mengubah harga.
+          </p>
+        </section>
+      </section>
+      <p id="status" role="status"></p>
+      <button id="retry" hidden>Muat ulang</button>
+    </main>
+    <dialog id="model-scenario" aria-labelledby="scenario-title">
+      <button class="close" aria-label="Tutup">×</button>
+      <h2 id="scenario-title">Simulasi diskon</h2>
+      <p id="scenario-meta" class="muted"></p>
+      <form id="model-form">
+        <label
+          >Stok tersedia (unit)<input
+            type="number"
+            name="stock"
+            min="0"
+            max="10000"
+            step="1"
+            required
+        /></label>
+        <label
+          >Hari menuju kedaluwarsa<input
+            type="number"
+            name="expiry"
+            min="0"
+            max="365"
+            step="1"
+            required
+        /></label>
+        <button class="primary">Hitung ulang</button>
+      </form>
+      <div id="model-output" aria-live="polite"></div>
+    </dialog>
+    <dialog id="detail">
+      <button class="close" aria-label="Tutup">×</button>
+      <div id="detailBody"></div>
+      <p role="status" class="msg"></p>
+    </dialog>
+    <dialog id="editor">
+      <button class="close" aria-label="Tutup">×</button>
+      <h2></h2>
+      <form id="fields">
+        <label>Nama barang<input name="name" required maxlength="180" /></label
+        ><label>SKU<input name="sku" required maxlength="100" /></label
+        ><label
+          >Kategori<input name="category" required maxlength="100" /></label
+        ><label
+          >Harga modal (Rp)<input
+            name="cost"
+            type="number"
+            min="0"
+            step=".01"
+            required /></label
+        ><label
+          >Harga jual (Rp)<input
+            name="price"
+            type="number"
+            min=".01"
+            step=".01"
+            required /></label
+        ><label
+          >Stok (unit)<input
+            name="quantity"
+            type="number"
+            min="0"
+            step="1"
+            required /></label
+        ><label>Kedaluwarsa<input name="expiry" type="date" /></label
+        ><button class="primary">Simpan barang</button>
+      </form>
+      <p role="status" class="msg"></p>
+    </dialog>
+  </body>
+</html>

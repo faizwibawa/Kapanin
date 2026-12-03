@@ -10,3 +10,13 @@ diskon untuk memprediksi kondisi penjualan produk.
 #### Anggota 2:  Javier Yazid Janadi - 24/545752/TK/60737
   
 ###### @Senior Project TIF UGM 2026
+
+## ERP satu toko
+
+Jalankan `./deploy/erp/start-local.sh` dengan Docker Compose, lalu buka
+<http://localhost:8098>. Ringkasan mendukung analisis diskon berdasarkan hari,
+minggu, bulan, dan kategori. Menu **Cara kerja model** menjelaskan pelatihan,
+evaluasi, dan cara membandingkan opsi diskon lewat contoh interaktif.
+
+Untuk petunjuk penggunaan Kasir, Barang & stok, Rencana promosi, dan pengujian,
+lihat [panduan ERP](web/README.md).
