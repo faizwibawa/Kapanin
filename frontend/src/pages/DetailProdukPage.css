@@ -367,3 +367,143 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Error banner (page-local copy of the shared pattern) */
+.kp-error-banner {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--kp-radius-md);
+  background-color: var(--kp-status-diskon-bg);
+  border: 1px solid #f3c1b8;
+  color: var(--kp-status-diskon-fg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kp-error-banner svg {
+  flex-shrink: 0;
+}
+
+/* Simulation honesty note (Req 1.4) */
+.kp-sim-note {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--kp-text-tertiary);
+}
+
+/* Scenario form card */
+.kp-scenario-card {
+  background-color: var(--kp-bg-surface);
+  border: 1px solid var(--kp-border-default);
+  border-radius: var(--kp-radius-lg);
+  box-shadow: var(--kp-shadow-card);
+  padding: 20px 24px;
+}
+
+.kp-scenario-card__head {
+  margin-bottom: 14px;
+}
+
+.kp-scenario-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.kp-scenario-card__sub {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--kp-text-secondary);
+}
+
+.kp-scenario-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.kp-scenario-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--kp-text-secondary);
+}
+
+.kp-scenario-field input {
+  width: 180px;
+  padding: 8px 12px;
+  border: 1px solid var(--kp-border-default);
+  border-radius: var(--kp-radius-md);
+  background-color: var(--kp-bg-surface);
+  font-size: 14px;
+  color: var(--kp-text-primary);
+}
+
+.kp-scenario-field input:focus {
+  outline: 2px solid var(--kp-border-brand);
+  outline-offset: -1px;
+}
+
+/* Chart tooltip */
+.kp-chart-tooltip {
+  background-color: var(--kp-bg-surface);
+  border: 1px solid var(--kp-border-default);
+  border-radius: var(--kp-radius-md);
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--kp-text-primary);
+  box-shadow: var(--kp-shadow-card);
+}
+
+.kp-chart-tooltip__title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+/* Compact options table */
+.kp-options-table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.kp-options-table th {
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kp-text-secondary);
+  border-bottom: 1px solid var(--kp-border-default);
+}
+
+.kp-options-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--kp-border-default);
+}
+
+.kp-options-table__selected td {
+  background-color: var(--kp-bg-brand-subtle);
+  font-weight: 600;
+}
+
+.kp-options-feasible {
+  color: var(--kp-status-normal-fg);
+  font-weight: 600;
+}
+
+.kp-options-infeasible {
+  color: var(--kp-status-diskon-fg);
+  font-weight: 600;
+}

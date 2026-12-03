@@ -7,7 +7,7 @@ import { RekomendasiPage } from './pages/RekomendasiPage';
 
 export function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/+$/, '')}>
       <Routes>
         <Route path="/" element={<Navigate to="/masuk" replace />} />
         <Route path="/masuk" element={<MasukPage />} />

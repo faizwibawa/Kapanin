@@ -59,21 +59,21 @@ export function MasukPage() {
 
               <div className="kp-reco-card__body">
                 <div>
-                  <div className="kp-reco-card__discount">Diskon 9%</div>
+                  <div className="kp-reco-card__discount">Diskon 10%</div>
                   <div className="kp-reco-card__timing">
                     Segera · kedaluwarsa 6 Des 2026
                   </div>
                 </div>
                 <div className="kp-reco-card__prices">
                   <div className="kp-reco-card__price-old">Rp 85.300</div>
-                  <div className="kp-reco-card__price-new">Rp 77.600</div>
+                  <div className="kp-reco-card__price-new">Rp 76.770</div>
                 </div>
               </div>
 
               <div className="kp-reco-card__reason">
                 <Sparkles size={16} strokeWidth={1.75} />
                 <span>
-                  Belum laku dalam 28 hari. Diskon dibatasi agar margin ≥ 8%.
+                  Belum laku dalam 28 hari. Estimasi laba +Rp 2.1 jt dibanding tanpa diskon.
                 </span>
               </div>
 
