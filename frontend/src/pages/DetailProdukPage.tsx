@@ -40,6 +40,7 @@ export function DetailProdukPage() {
   const [stockInput, setStockInput] = useState('0');
   const [expiryInput, setExpiryInput] = useState('1');
   const [recalculating, setRecalculating] = useState(false);
+  const [selectedDiscount, setSelectedDiscount] = useState<number | null>(null);
   const [decision, setDecision] = useState<'none' | 'applied' | 'ignored'>('none');
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export function DetailProdukPage() {
       setProduct(found);
       setStockInput(String(found.stock_open));
       setExpiryInput(String(found.days_to_expiry));
+      setSelectedDiscount(null);
       setDecision('none');
 
       const recRes = await postRecommend({
@@ -80,6 +82,7 @@ export function DetailProdukPage() {
     });
     setRecommend(recRes.data);
     setRecalculating(false);
+    setSelectedDiscount(null);
     setDecision('none');
   };
 
@@ -91,10 +94,16 @@ export function DetailProdukPage() {
     );
   }
 
-  const activeDiscount =
+  const recommendedDiscount =
     recommend?.recommended_discount_pct ?? product.recommended_discount_pct;
+  const activeDiscount = selectedDiscount ?? recommendedDiscount;
+  const selectedOption = recommend?.options.find(
+    (opt) => opt.discount_pct === activeDiscount,
+  );
   const activeIncProfit =
-    recommend?.expected_incremental_profit ?? product.expected_incremental_profit;
+    selectedOption !== undefined
+      ? selectedOption.expected_profit - product.expected_profit_no_discount
+      : recommend?.expected_incremental_profit ?? product.expected_incremental_profit;
   const currentStock = recommend?.scenario.stock_open ?? product.stock_open;
   const currentExpiry =
     recommend?.scenario.days_to_expiry ?? product.days_to_expiry;
@@ -248,26 +257,41 @@ export function DetailProdukPage() {
               </ResponsiveContainer>
             </div>
 
-            {/* 4 Options Comparison Rows */}
-            <div className="kp-options-list">
-              {(recommend?.options ?? []).map((opt) => (
-                <div
-                  key={opt.discount_pct}
-                  className={`kp-option-row ${
-                    opt.discount_pct === activeDiscount ? 'is-selected' : ''
-                  } ${!opt.feasible ? 'is-disabled' : ''}`}
-                >
-                  <span className="kp-option-row__pct">{opt.discount_pct}%</span>
-                  <span className="kp-option-row__units">
-                    {opt.feasible
-                      ? `${opt.predicted_units.toFixed(2)} unit diperkirakan terjual`
-                      : 'Tidak memenuhi batas margin'}
-                  </span>
-                  <span className="kp-option-row__profit">
-                    {opt.feasible ? formatRupiahExact(opt.expected_profit) : '—'}
-                  </span>
-                </div>
-              ))}
+            {/* 4 Options Comparison Rows (clickable) */}
+            <div className="kp-options-list" role="radiogroup" aria-label="Pilih opsi diskon">
+              {(recommend?.options ?? []).map((opt) => {
+                const isSelected = opt.discount_pct === activeDiscount;
+                const isRecommended = opt.discount_pct === recommendedDiscount;
+                return (
+                  <button
+                    key={opt.discount_pct}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    disabled={!opt.feasible}
+                    onClick={() => {
+                      setSelectedDiscount(opt.discount_pct);
+                      setDecision('none');
+                    }}
+                    className={`kp-option-row ${isSelected ? 'is-selected' : ''} ${
+                      !opt.feasible ? 'is-disabled' : ''
+                    }`}
+                  >
+                    <span className="kp-option-row__pct">{opt.discount_pct}%</span>
+                    <span className="kp-option-row__units">
+                      {opt.feasible
+                        ? `${opt.predicted_units.toFixed(2)} unit diperkirakan terjual`
+                        : 'Tidak memenuhi batas margin'}
+                      {isRecommended && (
+                        <span className="kp-option-row__tag">Rekomendasi</span>
+                      )}
+                    </span>
+                    <span className="kp-option-row__profit">
+                      {opt.feasible ? formatRupiahExact(opt.expected_profit) : '—'}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </section>
 
