@@ -33,3 +33,7 @@ Thumbs.db
 # Local deployment settings
 /deploy/demo.env
 /.local/
+
+/klod
+
+.venv/

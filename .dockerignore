@@ -6,6 +6,10 @@
 !web/style.css
 !deploy/
 !deploy/requirements.txt
+!deploy/Dockerfile
+!deploy/proxy.Dockerfile
+!deploy/nginx.conf
+!deploy/deploy-demo.sh
 !data/
 !data/store_1/
 !data/store_1/products.csv
@@ -20,3 +24,12 @@
 !web/erp.html
 !web/erp.js
 !web/erp.css
+
+# React frontend: sources are part of the proxy build context,
+# build artifacts and dependencies are not.
+!frontend/**
+frontend/node_modules
+frontend/dist
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
