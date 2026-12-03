@@ -1,0 +1,61 @@
+.kp-reco-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.kp-reco-head__title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+}
+
+.kp-reco-head__sub {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--kp-text-secondary);
+}
+
+.kp-info-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: var(--kp-radius-md);
+  background-color: var(--kp-status-info-bg);
+  color: var(--kp-status-info-fg);
+  font-size: 13px;
+  line-height: 18px;
+  margin-bottom: 16px;
+}
+
+.kp-info-banner svg {
+  flex-shrink: 0;
+}
+
+.kp-reco-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+}
+
+.kp-reco-empty {
+  background-color: var(--kp-bg-surface);
+  border: 1px solid var(--kp-border-default);
+  border-radius: var(--kp-radius-lg);
+  padding: 36px 24px;
+  text-align: center;
+  color: var(--kp-text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .kp-reco-grid {
+    grid-template-columns: 1fr;
+  }
+}
