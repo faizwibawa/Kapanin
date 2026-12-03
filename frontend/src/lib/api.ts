@@ -1,5 +1,7 @@
 import type {
   ApiOverviewResponse,
+  ApiModelPeriodResponse,
+  ModelPeriod,
   ApiProductItem,
   ApiProductsResponse,
   ApiRecommendResponse,
@@ -106,10 +108,25 @@ export async function fetchProducts(): Promise<{
   }
 }
 
+export async function fetchModelPeriod(
+  period: ModelPeriod,
+  date: string,
+  category = '',
+  signal?: AbortSignal,
+): Promise<ApiModelPeriodResponse> {
+  const query = new URLSearchParams({ period });
+  if (date) query.set('date', date);
+  if (category) query.set('category', category);
+  const res = await fetch(`${API_BASE_URL}/api/model-period?${query}`, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as ApiModelPeriodResponse;
+}
+
 export async function postRecommend(params: {
   product_id: string;
   stock_open: number;
   days_to_expiry: number;
+  date?: string;
 }): Promise<{ data: ApiRecommendResponse; source: 'api' | 'fallback' }> {
   try {
     const res = await fetch(`${API_BASE_URL}/api/recommend`, {

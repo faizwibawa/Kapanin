@@ -59,3 +59,38 @@
     grid-template-columns: 1fr;
   }
 }
+
+.kp-period-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kp-period-filters > div {
+  display: grid;
+  flex: 1 1 160px;
+  gap: 6px;
+  max-width: 260px;
+  color: var(--kp-text-secondary);
+  font-size: 13px;
+}
+
+.kp-period-filters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kp-period-filters input,
+.kp-period-filters select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--kp-border-default);
+  border-radius: var(--kp-radius-md);
+  background: var(--kp-bg-surface);
+  color: var(--kp-text-primary);
+  font: inherit;
+}
