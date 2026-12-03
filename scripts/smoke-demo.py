@@ -48,6 +48,12 @@ def main():
     status, body = request("/api/recommend", dict(payload, stock_open=0))
     assert status == 200 and all(option["predicted_units"] == 0 for option in json.loads(body)["options"])
     print("DEMO-04 PASS invalid input followed by valid zero-stock scenario")
+    status, body = request("/app/")
+    assert status == 200 and b'id="root"' in body
+    print("DEMO-05 PASS react app served at /app/ with SPA root")
+    status, body = request("/app")
+    assert status in (200, 301, 302, 307, 308)
+    print("DEMO-06 PASS /app without slash responds with redirect or content")
 
 
 if __name__ == "__main__":
