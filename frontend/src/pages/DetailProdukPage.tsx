@@ -97,13 +97,47 @@ export function DetailProdukPage() {
   const recommendedDiscount =
     recommend?.recommended_discount_pct ?? product.recommended_discount_pct;
   const activeDiscount = selectedDiscount ?? recommendedDiscount;
-  const selectedOption = recommend?.options.find(
-    (opt) => opt.discount_pct === activeDiscount,
-  );
-  const activeIncProfit =
-    selectedOption !== undefined
-      ? selectedOption.expected_profit - product.expected_profit_no_discount
-      : recommend?.expected_incremental_profit ?? product.expected_incremental_profit;
+  const options = recommend?.options ?? [];
+  const noDiscountProfit =
+    options.find((opt) => opt.discount_pct === 0)?.expected_profit ??
+    product.expected_profit_no_discount;
+
+  let estimatedProfitAtDiscount =
+    recommend?.expected_incremental_profit !== undefined
+      ? noDiscountProfit + recommend.expected_incremental_profit
+      : product.expected_profit_recommended;
+
+  if (options.length > 0) {
+    const exact = options.find((opt) => opt.discount_pct === activeDiscount);
+    if (exact) {
+      estimatedProfitAtDiscount = exact.expected_profit;
+    } else {
+      const sorted = [...options]
+        .filter((o) => o.feasible)
+        .sort((a, b) => a.discount_pct - b.discount_pct);
+      if (sorted.length > 0) {
+        const lower =
+          [...sorted].reverse().find((o) => o.discount_pct <= activeDiscount) ??
+          sorted[0];
+        const upper =
+          sorted.find((o) => o.discount_pct >= activeDiscount) ??
+          sorted[sorted.length - 1];
+        if (lower.discount_pct === upper.discount_pct) {
+          estimatedProfitAtDiscount = lower.expected_profit;
+        } else {
+          const ratio =
+            (activeDiscount - lower.discount_pct) /
+            (upper.discount_pct - lower.discount_pct);
+          estimatedProfitAtDiscount = Math.round(
+            lower.expected_profit +
+              ratio * (upper.expected_profit - lower.expected_profit),
+          );
+        }
+      }
+    }
+  }
+
+  const activeIncProfit = estimatedProfitAtDiscount - noDiscountProfit;
   const currentStock = recommend?.scenario.stock_open ?? product.stock_open;
   const currentExpiry =
     recommend?.scenario.days_to_expiry ?? product.days_to_expiry;
@@ -243,6 +277,8 @@ export function DetailProdukPage() {
                     name="Prediksi terjual (unit)"
                     barSize={44}
                     radius={[6, 6, 0, 0]}
+                    animationDuration={350}
+                    animationEasing="ease-out"
                   >
                     {chartData.map((entry) => (
                       <Cell
@@ -250,6 +286,7 @@ export function DetailProdukPage() {
                         fill={entry.isRecommended ? '#0f7a6e' : '#fde7bf'}
                         stroke={entry.isRecommended ? '#0f7a6e' : '#e08a00'}
                         strokeWidth={entry.isRecommended ? 0 : 1.25}
+                        style={{ transition: 'fill 0.25s ease, stroke 0.25s ease' }}
                       />
                     ))}
                   </Bar>
@@ -373,15 +410,25 @@ export function DetailProdukPage() {
 
             <div className="kp-margin-meter">
               <div className="kp-margin-meter__labels">
-                <span>Ruang diskon aman</span>
+                <label htmlFor="discount-slider">Atur diskon (0%–{margin.maxSafeDiscountPct}%)</label>
                 <span>maks. {margin.maxSafeDiscountPct}%</span>
               </div>
-              <div className="kp-margin-meter__track">
-                <div
-                  className="kp-margin-meter__fill"
-                  style={{ width: `${safeRatio}%` }}
-                />
-              </div>
+              <input
+                id="discount-slider"
+                type="range"
+                className="kp-discount-slider"
+                min={0}
+                max={margin.maxSafeDiscountPct}
+                step={1}
+                value={Math.min(activeDiscount, margin.maxSafeDiscountPct)}
+                style={{
+                  background: `linear-gradient(to right, var(--kp-bg-brand) ${safeRatio}%, var(--kp-bg-subtle) ${safeRatio}%)`,
+                }}
+                onChange={(e) => {
+                  setSelectedDiscount(Number(e.target.value));
+                  setDecision('none');
+                }}
+              />
               <div className="kp-margin-meter__caption">
                 Margin setelah diskon{' '}
                 {margin.marginAfterDiscountPct.toFixed(1).replace('.', ',')}% ·
@@ -397,8 +444,12 @@ export function DetailProdukPage() {
                 onClick={() => setDecision('applied')}
               >
                 {decision === 'applied'
-                  ? `Diskon ${activeDiscount}% diterapkan`
-                  : `Terapkan diskon ${activeDiscount}%`}
+                  ? activeDiscount > 0
+                    ? `Diskon ${activeDiscount}% diterapkan`
+                    : 'Harga normal diterapkan'
+                  : activeDiscount > 0
+                    ? `Terapkan diskon ${activeDiscount}%`
+                    : 'Tetapkan harga normal'}
               </Button>
               <Button
                 variant="secondary"
